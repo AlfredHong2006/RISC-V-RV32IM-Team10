@@ -1,7 +1,7 @@
 ## Division of Tasks
 
 | **Person** | **Role** | **Task** |
-|:-----------|:--------:|---------:|
+|:-----------|:--------:|:---------|
 | Alfred | Role 1 | Program Counter and related adders |
 | Ojas | Role 3 | The Control Unit, the Sign-extension Unit and the instruction memory |
 | Pravallika | Role 2 | The Register File, ALU and the related MUX |
