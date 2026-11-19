@@ -12,18 +12,18 @@ module pc #(
     logic [WIDTH-1:0] inc_PC;     // PC + 4
     logic [WIDTH-1:0] branch_PC;  // PC + ImmOp
 
-    // TODO 1: the two adders (combinational, use assign)
+    // 1: the two adders (combinational -> assign)
 
     assign inc_PC    = PC + 32'd4;
     assign branch_PC = PC + ImmOp;
 
 
-    // TODO 2: the mux choosing next_PC based on PCsrc
+    // 2: the mux choosing next_PC based on PCsrc
 
     assign next_PC  = PCsrc ? branch_PC: inc_PC;
 
     // the PC register: always_ff on posedge clk,
-    //         reset to 0, otherwise load next_PC
+    // reset to 0, otherwise load next_PC
 
     always_ff @(posedge clk) begin
 
