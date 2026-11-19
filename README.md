@@ -1,13 +1,19 @@
-# iac-riscv
-riscv processor design project
+# Team10 – RISC-V Processor
 
-**Pull before start, push before stop, don't commit to main**
-##new task
+RISC-V processor design project.
+
+> **Pull before you start, push before you stop. Never commit to `main`.**
+
+## New task
+```bash
 git checkout main
 git pull
 git checkout -b <issue-number>-<short-name>
+```
 
 ## Save your work
-git add . (the files) 
+```bash
+git add <files>        # or `git add .` for everything
 git commit -m "<module>: <what you changed>"
 git push
+```
