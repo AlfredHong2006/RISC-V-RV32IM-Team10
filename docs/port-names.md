@@ -6,8 +6,8 @@
 | Zero       | in  | 1     | ALU result == 0                      |
 | RegWrite   | out | 1     | Write enable for register file       |
 | ALUSrc     | out | 1     | 1 = immediate, 0 = register          |
-| ImmSrc     | out | 2     | 0 = I-type, 1 = B-type               |
-| ALUControl | out | 3     | ALU operation select                 |
+| ImmSrc     | out | 2     | 00 = I-type, 01 = B-type             |
+| ALUControl | out | 3     | 000 = add, 001 = subtract            |
 | PCSrc      | out | 1     | 1 = take branch                      |
 
 ## signext
@@ -24,3 +24,14 @@
 |-------|-----|-------|----------------------|
 | addr  | in  | 32    | Address of the instruction to fetch (the PC)  |
 | instr | out | 32    | Instruction at addr                           |
+
+## pc
+
+## pc
+
+| Port   | Dir | Width | Description                                      |
+|--------|-----|-------|--------------------------------------------------|
+| clk    | in  | 1     | Clock                                            |
+| rst    | in  | 1     | Reset. PC returns to 0xBFC00000                  |
+| PCNext | in  | 32    | Address to load into the PC on the next clock    |
+| PC     | out | 32    | Current instruction adress                      |

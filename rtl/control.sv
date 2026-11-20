@@ -20,7 +20,7 @@ logic [6:0] op;
 logic [2:0] funct3;
 
 assign op = instr[6:0]; //Single-Cycle
-assign funct3 = instr [14:12]
+assign funct3 = instr [14:12];
 
 always_comb begin
     RegWrite = 1'b0;
@@ -35,7 +35,7 @@ always_comb begin
         RegWrite = 1'b1;      
         ALUSrc   = 1'b1;    
         ImmSrc   = 2'b00;    
-        ALUCtrl  = 3'b000;     
+        ALUControl  = 3'b000;     
         end
     end
     7'b1100011: begin     
