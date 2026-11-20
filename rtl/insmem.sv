@@ -8,15 +8,22 @@ module insmem #(
 
 );
 //bytewise-address
-    logic [7:0]rom [2**17:0];
+    logic [7:0]rom [2**12-1:0]; //4KB ROM @ 0xBFC00000 -> 0xBFC00FFF per Spec
     
     initial begin
         $display("Rom load");
         $readmemh("../rtl/program.hex", rom);
-    end;
+    end
+
+    /* verilator lint_off UNUSED */
+    logic [DATA_WIDTH-1:0] offset;
+    /* verilator lint_on UNUSED */
+
+    assign offset = addr - 32'hBFC00000;
 
     always_comb begin
-        instr = {rom[addr+3], rom[addr + 2], rom[addr + 1], rom[addr]};
+        //4 Bytes
+        instr = {rom[offset[11:0] + 12'd3], rom[offset[11:0]+ 12'd2] , rom[offset[11:0] + 12'd1], rom[offset[11:0]]};
     end
 endmodule
 
