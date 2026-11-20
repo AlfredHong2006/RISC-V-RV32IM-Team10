@@ -3,7 +3,7 @@ module pc #(
 )(
     input  logic             clk,
     input  logic             rst,
-    input  logic             PCsrc,
+    input  logic             PCSrc,
     input  logic [WIDTH-1:0] ImmOp,
     output logic [WIDTH-1:0] PC
 );
