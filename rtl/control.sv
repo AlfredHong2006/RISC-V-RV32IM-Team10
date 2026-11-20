@@ -12,7 +12,8 @@ input logic [DATA_WIDTH-1:0] instr,
     output logic [2:0]  ALUControl,
     output logic ALUSrc,
     output logic [1:0]  ImmSrc,
-    output logic   PCSrc
+    output logic  [1:0] PCSrc,
+    output logic  ResultSrc
     
 );
 
@@ -27,7 +28,8 @@ always_comb begin
     ALUControl  = 3'b000;
     ALUSrc   = 1'b0;
     ImmSrc   = 2'b00;
-    PCSrc    = 1'b0;
+    PCSrc    = 2'b00;
+    ResultSrc = 1'b0;
 
     case(op)
     7'b0010011: begin      //I-type
@@ -42,8 +44,24 @@ always_comb begin
         if (funct3 == 3'b001) begin    
         ImmSrc   = 2'b10;           
         ALUControl = 3'b001;
-        PCSrc = !Zero; // Zero= 1 -> rs1==rs2. BNE only when Zero=0
+        PCSrc = {1'b0,!Zero}; // Zero= 1 -> rs1==rs2. BNE only when Zero=0
         end
+    end
+    7'b1101111: begin //opcode for jal: save address in PC+4/jump to PC+offset
+        ResultSrc = 1'b1;
+        PCSrc = 2'b01;
+        RegWrite = 1'b1;
+        ImmSrc = 2'b11;
+
+    end
+    
+    7'b1100111: begin //jalr: PC=rs1+imm, rd = PC+4
+    ResultSrc = 1'b1;
+    PCSrc = 2'b10;
+    RegWrite = 1'b1;
+    ALUSrc = 1'b1;
+    ImmSrc = 2'b00;
+    ALUControl = 3'b000; //add 
     end
         default:;
 

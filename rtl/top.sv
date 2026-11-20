@@ -17,6 +17,7 @@ module top #(
     logic [DATA_WIDTH-1:0] RD2;
     logic [DATA_WIDTH-1:0] SrcB;
     logic [DATA_WIDTH-1:0] ALUResult;
+    logic [DATA_WIDTH-1:0] WriteData;
 
     //control
     logic [1:0] ImmSrc;
@@ -24,7 +25,8 @@ module top #(
     logic Zero; //flag
     logic RegWrite;
     logic ALUSrc;
-    logic PCSrc;
+    logic [1:0] PCSrc;
+    logic ResultSrc;
 
     //PC
     logic [DATA_WIDTH-1:0] PC;
@@ -34,7 +36,10 @@ module top #(
 
     assign PCPlus4 = PC + 32'd4;
     assign PCTarget = PC + ImmExt;
-    assign PCNext = PCSrc ? PCTarget: PCPlus4;
+    assign PCNext = PCSrc[1] ? {ALUResult[31:1], 1'b0}: (PCSrc[0] ? PCTarget : PCPlus4);
+    //if bit1 = 1 -> jalr -> ALUResult w/ bit0 gone. Else bit0=1: PCTarget, otherwise PCPlus4.
+    assign WriteData = ResultSrc ? PCPlus4: ALUResult;
+    //addi: rs1 + imm, jal/jalr: PC + 4
 
 
     control control (
@@ -44,9 +49,10 @@ module top #(
         .ALUSrc(ALUSrc),
         .ImmSrc(ImmSrc),
         .ALUControl(ALUControl),
-        .PCSrc(PCSrc)
+        .PCSrc(PCSrc),
+        .ResultSrc(ResultSrc)
     );
-    
+
     signext signext(
     .instr(instr),
     .ImmSrc(ImmSrc),
