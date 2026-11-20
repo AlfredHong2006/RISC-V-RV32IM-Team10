@@ -3,8 +3,8 @@ module pc #(
 )(
     input  logic             clk,
     input  logic             rst,
-    input  logic             PCsrc,
-    input  logic [WIDTH-1:0] ImmOp,
+    input  logic             PCSrc,
+    input  logic [WIDTH-1:0] ImmExt,
     output logic [WIDTH-1:0] PC
 );
 
@@ -15,12 +15,12 @@ module pc #(
     // 1: the two adders (combinational -> assign)
 
     assign inc_PC    = PC + 32'd4;
-    assign branch_PC = PC + ImmOp;
+    assign branch_PC = PC + ImmExt;
 
 
-    // 2: the mux choosing next_PC based on PCsrc
+    // 2: the mux choosing next_PC based on PCSrc
 
-    assign next_PC  = PCsrc ? branch_PC: inc_PC;
+    assign next_PC  = PCSrc ? branch_PC: inc_PC;
 
     // the PC register: always_ff on posedge clk,
     // reset to 0, otherwise load next_PC

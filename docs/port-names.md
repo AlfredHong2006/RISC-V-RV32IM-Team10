@@ -1,26 +1,26 @@
-## control_unit
+## control
 
 | Port       | Dir | Width | Description                          |
 |------------|-----|-------|--------------------------------------|
 | instr      | in  | 32    | Full instruction word                |
-| eq         | in  | 1     | ALU equal flag (for bne)             |
-| reg_write  | out | 1     | Write enable for register file       |
-| alu_src    | out | 1     | 1 = immediate, 0 = register          |
-| imm_src    | out | 1     | 0 = I-type, 1 = B-type               |
-| alu_ctrl   | out | 3     | ALU operation select                 |
-| pc_src     | out | 1     | 1 = take branch                      |
+| Zero       | in  | 1     | ALU result == 0                      |
+| RegWrite   | out | 1     | Write enable for register file       |
+| ALUSrc     | out | 1     | 1 = immediate, 0 = register          |
+| ImmSrc     | out | 2     | 0 = I-type, 1 = B-type               |
+| ALUControl | out | 3     | ALU operation select                 |
+| PCSrc      | out | 1     | 1 = take branch                      |
 
-## sign_extend
+## signext
 
 | Port    | Dir | Width | Description                |
 |---------|-----|-------|----------------------------|
 | instr   | in  | 32    | Full instruction word      |
-| imm_src | in  | 1     | Selects I-type or B-type   |
-| imm_ext | out | 32    | Sign-extended immediate    |
+| ImmSrc  | in  | 2     | Selects I-type or B-type   |
+| ImmExt  | out | 32    | Sign-extended immediate    |
 
-## instr_mem
+## insmem
 
 | Port  | Dir | Width | Description          |
 |-------|-----|-------|----------------------|
-| pc    | in  | 32    | Program counter      |
-| instr | out | 32    | Instruction at pc    |
+| addr  | in  | 32    | Address of the instruction to fetch (the PC)  |
+| instr | out | 32    | Instruction at addr                           |
