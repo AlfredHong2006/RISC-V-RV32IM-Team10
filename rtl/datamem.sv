@@ -2,10 +2,11 @@ module datamem #(
     parameter DATA_WIDTH = 32
 )(
     input  logic                  clk,
-    input  logic                  WE, //write enable
-    input  logic [DATA_WIDTH-1:0] A,  //alu result
-    input  logic [DATA_WIDTH-1:0] WD, //write data
-    output logic [DATA_WIDTH-1:0] RD  //read data
+    input  logic                  WE,   //write enable
+    input  logic                  word, //word or byte - new port
+    input  logic [DATA_WIDTH-1:0] A,    //alu result
+    input  logic [DATA_WIDTH-1:0] WD,   //write data
+    output logic [DATA_WIDTH-1:0] RD    //read data
 )
 
 //initial setup
@@ -17,10 +18,13 @@ module datamem #(
         $readmemh("data.hex", mem, 0x10000);
     end
 
-//asynchronous read - lw
+//asynchronous read - lbu and lw
     always_comb begin
-        RD = {mem[A[ADDR_WIDTH-1:0] + 17'd3], mem[A[ADDR_WIDTH-1:0] + 17'd2], 
-            mem[A[ADDR_WIDTH-1:0] + 17'd1], mem[A[ADDR_WIDTH-1:0]]};
+        case(word)
+            1'b0: RD = {24'b0, mem[A[ADDR_WIDTH-1:0]]} //lbu
+            1'b1: RD = {mem[A[ADDR_WIDTH-1:0] + 17'd3], mem[A[ADDR_WIDTH-1:0] + 17'd2], 
+                mem[A[ADDR_WIDTH-1:0] + 17'd1], mem[A[ADDR_WIDTH-1:0]]}; //lw
+        endcase
     end
 
 //synchronous write - sb
