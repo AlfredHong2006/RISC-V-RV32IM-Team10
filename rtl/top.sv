@@ -3,7 +3,9 @@ module top #(
 ) (
     input   logic clk,
     input   logic rst,
-
+/* verilator lint_off UNUSED */
+    input logic trigger, //used by the testbench
+/* verilator lint_on UNUSED */
     output  logic [DATA_WIDTH-1:0] a0    
 
     
@@ -79,11 +81,26 @@ module top #(
         .out(SrcB)
     );
 
-assign RD1 = 32'b0;
-assign RD2 = 32'b0;
-assign ALUResult = 32'b0;
-assign a0 = 32'b0;
-assign Zero = 1'b1;
+    alu alu (
+        .SrcA(RD1),
+        .SrcB(SrcB),
+        .ALUControl(ALUControl),
+        .ALUResult(ALUResult),
+        .Zero(Zero)
+
+    );
+
+    regfile regfile(
+        .clk(clk),
+        .AD1(instr[19:15]), //rs1 per RISC-v
+        .AD2(instr[24:20]),//rs2
+        .AD3(instr[11:7]),//rd
+        .WD3(WriteData),
+        .WE3(RegWrite),
+        .RD1(RD1),
+        .RD2(RD2),
+        .a0(a0)
+    );
 
 endmodule
 

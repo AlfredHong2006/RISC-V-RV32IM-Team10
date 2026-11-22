@@ -12,7 +12,7 @@ module insmem #(
     
     initial begin
         $display("Rom load");
-        $readmemh("../rtl/program.hex", rom);
+        $readmemh("program.hex", rom);
     end
 
     /* verilator lint_off UNUSED */
