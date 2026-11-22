@@ -11,7 +11,7 @@ module datamem #(
 
 //initial setup
     localparam ADDR_WIDTH = 17;
-    logic [7:0]mem [2**ADDR_WIDTH-1:0];
+    logic [7:0] mem[0:2**ADDR_WIDTH-1];
 
 //data loading
     initial begin
@@ -24,13 +24,14 @@ module datamem #(
             1'b0: RD = {24'b0, mem[A[ADDR_WIDTH-1:0]]}; //lbu
             1'b1: RD = {mem[A[ADDR_WIDTH-1:0] + 17'd3], mem[A[ADDR_WIDTH-1:0] + 17'd2], 
                 mem[A[ADDR_WIDTH-1:0] + 17'd1], mem[A[ADDR_WIDTH-1:0]]}; //lw
+            default: RD = 32'b0;
         endcase
     end
 
 //synchronous write - sb
-    always_ff @(posedgeclk) begin
-        if (WE) begin
-            mem[A[ADDR_WIDTH-1:0]]     <= WD[7:0];
+    always_ff @(posedge clk) begin
+        if (WE && A[31:17] == '0) begin //includes bounds check
+            mem[A[ADDR_WIDTH-1:0]] <= WD[7:0];
         end
     end
 
