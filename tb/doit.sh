@@ -39,14 +39,15 @@ for file in "${files[@]}"; do
     fi
 
     # Translate Verilog -> C++ including testbench
+    # Translate Verilog -> C++ including testbench
     verilator   -Wall --trace \
                 -cc ${RTL_FOLDER}/${name}.sv \
                 --exe ${file} \
                 -y ${RTL_FOLDER} \
                 --prefix "Vdut" \
                 -o Vdut \
-                -LDFLAGS "-lgtest -lgtest_main -lpthread"
-
+                -CFLAGS "-I/opt/local/include" \
+                -LDFLAGS "-L/opt/local/lib -lgtest -lgtest_main -lpthread"
     # Build C++ project with automatically generated Makefile
     make -j -C obj_dir/ -f Vdut.mk
 
