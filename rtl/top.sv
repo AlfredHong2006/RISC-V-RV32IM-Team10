@@ -88,13 +88,13 @@ module top #(
         .WD3(WriteData),
         .WE3(RegWrite),
         .RD1(RD1),
-        .RD2(RD3),
+        .RD2(RD2),
         .a0(a0)
     );
 
     alu alu(
         .SrcA(RD1),
-        .SrcB(RD2),
+        .SrcB(SrcB),
         .ALUControl(ALUControl),
         .Zero(Zero)
     );
