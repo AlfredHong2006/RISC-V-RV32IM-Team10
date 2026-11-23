@@ -3,7 +3,9 @@ module top #(
 ) (
     input   logic clk,
     input   logic rst,
-
+/* verilator lint_off UNUSED */
+    input logic trigger, //used by the testbench
+/* verilator lint_on UNUSED */
     output  logic [DATA_WIDTH-1:0] a0    
 
     
@@ -18,15 +20,17 @@ module top #(
     logic [DATA_WIDTH-1:0] SrcB;
     logic [DATA_WIDTH-1:0] ALUResult;
     logic [DATA_WIDTH-1:0] WriteData;
+    logic  MemWrite;
+    logic [DATA_WIDTH-1:0] ReadData;
 
     //control
-    logic [1:0] ImmSrc;
+    logic [2:0] ImmSrc;
     logic [2:0] ALUControl;
     logic Zero; //flag
     logic RegWrite;
     logic ALUSrc;
     logic [1:0] PCSrc;
-    logic ResultSrc;
+    logic [1:0]ResultSrc;
 
     //PC
     logic [DATA_WIDTH-1:0] PC;
@@ -38,7 +42,16 @@ module top #(
     assign PCTarget = PC + ImmExt;
     assign PCNext = PCSrc[1] ? {ALUResult[31:1], 1'b0}: (PCSrc[0] ? PCTarget : PCPlus4);
     //if bit1 = 1 -> jalr -> ALUResult w/ bit0 gone. Else bit0=1: PCTarget, otherwise PCPlus4.
-    assign WriteData = ResultSrc ? PCPlus4: ALUResult;
+
+    always_comb begin
+        case (ResultSrc)
+            2'b00: WriteData=ALUResult; //add/adi
+            2'b01: WriteData = ReadData;//lbu
+            2'b10:WriteData = PCPlus4;//jalr, jal
+            2'b11:WriteData = ImmExt;//lui
+        endcase
+    end
+
     //addi: rs1 + imm, jal/jalr: PC + 4
 
 
@@ -50,7 +63,9 @@ module top #(
         .ImmSrc(ImmSrc),
         .ALUControl(ALUControl),
         .PCSrc(PCSrc),
-        .ResultSrc(ResultSrc)
+        .ResultSrc(ResultSrc),
+        .MemWrite(MemWrite)
+        
     );
 
     signext signext(
@@ -79,11 +94,35 @@ module top #(
         .out(SrcB)
     );
 
-assign RD1 = 32'b0;
-assign RD2 = 32'b0;
-assign ALUResult = 32'b0;
-assign a0 = 32'b0;
-assign Zero = 1'b1;
+    alu alu (
+        .SrcA(RD1),
+        .SrcB(SrcB),
+        .ALUControl(ALUControl),
+        .ALUResult(ALUResult),
+        .Zero(Zero)
+
+    );
+
+    regfile regfile(
+        .clk(clk),
+        .AD1(instr[19:15]), //rs1 per RISC-v
+        .AD2(instr[24:20]),//rs2
+        .AD3(instr[11:7]),//rd
+        .WD3(WriteData),
+        .WE3(RegWrite),
+        .RD1(RD1),
+        .RD2(RD2),
+        .a0(a0)
+    );
+
+    datamem datamem(
+        .clk(clk),
+        .WE(MemWrite),
+        .word(1'b0),
+        .A(ALUResult),
+        .WD(RD2),
+        .RD(ReadData)
+    );
 
 endmodule
 
