@@ -81,7 +81,7 @@ module top #(
     );
 
     regfile regfile (
-        .clk(clk)
+        .clk(clk),
         .AD1(instr[19:15]), //rs1
         .AD2(instr[24:20]), //rs2
         .AD3(instr[11:7]), //rd

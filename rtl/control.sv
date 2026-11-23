@@ -13,7 +13,8 @@ input logic [DATA_WIDTH-1:0] instr,
     output logic ALUSrc,
     output logic [1:0]  ImmSrc,
     output logic  [1:0] PCSrc,
-    output logic  ResultSrc
+    output logic  ResultSrc,
+    output logic  MemWrite
     
 );
 
@@ -30,6 +31,7 @@ always_comb begin
     ImmSrc   = 2'b00;
     PCSrc    = 2'b00;
     ResultSrc = 1'b0;
+    MemWrite = 1'b0;
 
     case(op)
     7'b0010011: begin      //I-type
@@ -62,7 +64,41 @@ always_comb begin
     ALUSrc = 1'b1;
     ImmSrc = 2'b00;
     ALUControl = 3'b000; //add 
+
     end
+
+    7'b0110011: begin  //resistor-type add
+        if (funct3 = 3'b000) begin
+            RegWrite = 1'b1;
+            ALUControl = 3'b000;
+        end
+    end
+
+    7'b0110111: begin //lui: rd = imm[31:12] << 12
+        RegWrite = 1'b1;
+        ALUSrc = 1'b1;
+        ResultSrc = 2'b01;
+    end
+
+    7'b0000011: begin //lbu
+        if (funct3 == 3'b100) begin
+            RegWrite = 1'b1;
+            ALUSrc = 1'b1;
+            ImmSrc = 2'b00;
+            ALUControl = 3'b000;
+            ResultSrc = 2'b01;
+        end
+    end
+
+    7'b0100011: begin      //sb
+        if (funct3 == 3'b000) begin
+        MemWrite   = 1'b1;
+        ALUSrc     = 1'b1;
+        ImmSrc     = 2'b01;
+        ALUControl = 3'b000;   //address = rs1 + imm
+        end
+    end
+
         default:;
 
         endcase
