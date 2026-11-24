@@ -1,0 +1,47 @@
+module pipe_em #(
+    parameter DATA_WIDTH = 32
+)(
+    input logic                  clk,
+    input logic                  rst,
+
+    input logic [DATA_WIDTH-1:0] ALUResultE,
+    input logic [DATA_WIDTH-1:0] WriteDataE,
+    input logic [DATA_WIDTH-1:0] PCPlus4E,
+    input logic [4:0]            RdE,
+    input logic [1:0]            ResultSrcE,
+    input logic                  MemWriteE,
+    input logic                  RegWriteE,
+
+    output logic [DATA_WIDTH-1:0] ALUResultM,
+    output logic [DATA_WIDTH-1:0] WriteDataM,
+    output logic [DATA_WIDTH-1:0] PCPlus4M,
+    output logic [4:0]            RdM,
+    output logic [1:0]            ResultSrcM,
+    output logic                  MemWriteM,
+    output logic                  RegWriteM
+    
+);
+
+always_ff@(posedge clk) begin
+    if (rst) begin
+        ALUResultM <= '0;
+        WriteDataM <= '0;
+        PCPlus4M <= '0;
+        RdM <= '0;
+        ResultSrcM <= '0;
+        MemWriteM <= '0;
+        RegWriteM <= '0;
+    end
+
+    else begin
+        ALUResultM <= ALUResultE;
+        WriteDataM <= WriteDataE;
+        PCPlus4M <= PCPlus4E;
+        RdM <= RdE;
+        ResultSrcM <= ResultSrcE;
+        MemWriteM <= MemWriteE;
+        RegWriteM <= RegWriteE;
+    end
+
+end
+endmodule
