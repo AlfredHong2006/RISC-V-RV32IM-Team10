@@ -12,117 +12,108 @@ module top #(
 
 );
 
-    //data
-    logic [DATA_WIDTH-1:0] instr;
-    logic [DATA_WIDTH-1:0] ImmExt;
-    logic [DATA_WIDTH-1:0] RD1;
-    logic [DATA_WIDTH-1:0] RD2;
-    logic [DATA_WIDTH-1:0] SrcB;
-    logic [DATA_WIDTH-1:0] ALUResult;
-    logic [DATA_WIDTH-1:0] WriteData;
-    logic  MemWrite;
-    logic [DATA_WIDTH-1:0] ReadData;
+    //F
 
-    //control
-    logic [2:0] ImmSrc;
-    logic [2:0] ALUControl;
-    logic Zero; //flag
-    logic RegWrite;
-    logic ALUSrc;
-    logic [1:0] PCSrc;
-    logic [1:0]ResultSrc;
+    logic [DATA_WIDTH-1:0] PCF;
+    logic [DATA_WIDTH-1:0] PCPlus4F;
+    logic [DATA_WIDTH-1:0] InstrF;
 
-    //PC
-    logic [DATA_WIDTH-1:0] PC;
-    logic [DATA_WIDTH-1:0] PCPlus4;
-    logic [DATA_WIDTH-1:0] PCTarget;
-    logic [DATA_WIDTH-1:0] PCNext;
+    //D
 
-    assign PCPlus4 = PC + 32'd4;
-    assign PCTarget = PC + ImmExt;
-    assign PCNext = PCSrc[1] ? {ALUResult[31:1], 1'b0}: (PCSrc[0] ? PCTarget : PCPlus4);
-    //if bit1 = 1 -> jalr -> ALUResult w/ bit0 gone. Else bit0=1: PCTarget, otherwise PCPlus4.
+    logic [DATA_WIDTH-1:0] RD1D;
+    logic [DATA_WIDTH-1:0] RD2D;
+    logic [DATA_WIDTH-1:0] PCD;
+    logic [DATA_WIDTH-1:0] InstrD;
+    logic [DATA_WIDTH-1:0]ImmExtD;
+    logic [DATA_WIDTH-1:0] PCPlus4D;
 
-    always_comb begin
-        case (ResultSrc)
-            2'b00: WriteData=ALUResult; //add/adi
-            2'b01: WriteData = ReadData;//lbu
-            2'b10:WriteData = PCPlus4;//jalr, jal
-            2'b11:WriteData = ImmExt;//lui
-        endcase
-    end
+    logic [4:0]RdD;
+    logic [4:0]Rs1D;
+    logic [4:0]Rs2D;
 
-    //addi: rs1 + imm, jal/jalr: PC + 4
+    logic [2:0] Funct3D;
+
+    logic [2:0]ALUControlD;
+
+    logic [1:0] ResultSrcD;
+
+    logic RegWriteD;
+    logic MemWriteD;
+    logic JumpD;
+    logic BranchD;
+    logic JalrD;
+    logic ALUSrcD;
+
+    //E
+
+    logic [DATA_WIDTH-1:0] RD1E;
+    logic [DATA_WIDTH-1:0] RD2E;
+    logic [DATA_WIDTH-1:0] PCE;
+    logic [DATA_WIDTH-1:0]ImmExtE;
+    logic [DATA_WIDTH-1:0] PCPlus4E;
+    logic [DATA_WIDTH-1:0] PCTargetE;
+    logic [DATA_WIDTH-1:0] ALUResultE;
+    logic [DATA_WIDTH-1:0] WriteDataE;
+
+    logic [4:0]RdE;
+    logic [4:0]Rs1E;
+    logic [4:0]Rs2E;
+
+    logic [2:0] Funct3E;
+    logic [2:0]ALUControlE;
+
+    logic [1:0] ResultSrcE;
+
+    logic RegWriteE;
+    logic MemWriteE;
+    logic JumpE;
+    logic BranchE;
+    logic JalrE;
+    logic ALUSrcE;
+    logic PCSrcE;
+
+    //M
+
+    logic [DATA_WIDTH-1:0] PCPlus4M;
+    logic [DATA_WIDTH-1:0] ALUResultM;
+    logic [DATA_WIDTH-1:0] WriteDataM;
+    logic[DATA_WIDTH-1:0] ReadDataM;
+
+    logic [4:0]RdM;
+    logic [1:0] ResultSrcM;
+
+    logic RegWriteM;
+    logic MemWriteM;
+
+    //W
+
+    logic [DATA_WIDTH-1:0] PCPlus4W;
+    logic [DATA_WIDTH-1:0] ALUResultW;
+    logic[DATA_WIDTH-1:0] ReadDataW;
+    logic[DATA_WIDTH-1:0] ResultW;
+
+    logic [4:0]RdW;
+    logic [1:0] ResultSrcW;
+
+    logic RegWriteW;
+
+    //hazard unit
+
+    logic [1:0]ForwardAE;
+    logic [1:0] ForwardBE;
+    logic Stall;
+    logic Flush;
 
 
-    control control (
-        .instr(instr),
-        .Zero(Zero),
-        .RegWrite(RegWrite),
-        .ALUSrc(ALUSrc),
-        .ImmSrc(ImmSrc),
-        .ALUControl(ALUControl),
-        .PCSrc(PCSrc),
-        .ResultSrc(ResultSrc),
-        .MemWrite(MemWrite)
-        
-    );
+//Delete Later since there's no hazards
+assign ForwardAE = 0;
+assign ForwardBE = 0;
+assign Stall = 0;
+assign Flush = 0;
 
-    signext signext(
-    .instr(instr),
-    .ImmSrc(ImmSrc),
-    .ImmExt(ImmExt)
-    );
-
-    insmem insmem (
-        .addr(PC),
-        .instr(instr)
-    );
-
-
-    pc pc(
-        .clk(clk),
-        .rst(rst),
-        .PCNext(PCNext),
-        .PC(PC)
-    );
-
-    mux alu_SrcB_mux(
-        .in0(RD2),
-        .in1(ImmExt),
-        .sel(ALUSrc),
-        .out(SrcB)
-    );
-
-    alu alu (
-        .SrcA(RD1),
-        .SrcB(SrcB),
-        .ALUControl(ALUControl),
-        .ALUResult(ALUResult),
-        .Zero(Zero)
-
-    );
-
-    regfile regfile(
-        .clk(clk),
-        .AD1(instr[19:15]), //rs1 per RISC-v
-        .AD2(instr[24:20]),//rs2
-        .AD3(instr[11:7]),//rd
-        .WD3(WriteData),
-        .WE3(RegWrite),
-        .RD1(RD1),
-        .RD2(RD2),
-        .a0(a0)
-    );
-
-    datamem datamem(
-        .clk(clk),
-        .WE(MemWrite),
-        .word(1'b0),
-        .A(ALUResult),
-        .WD(RD2),
-        .RD(ReadData)
-    );
+execute execute(
+    .JumpE(JumpE)
+);
 
 endmodule
 
