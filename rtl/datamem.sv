@@ -5,7 +5,11 @@ module datamem #(
     input  logic                  WE,   //write enable
     input  logic                  word, //word or byte - new port
     input  logic [DATA_WIDTH-1:0] A,    //alu result
+
+    /* verilator lint_off UNUSED */
     input  logic [DATA_WIDTH-1:0] WD,   //write data
+    /* verilator lint_on UNUSED */
+    
     output logic [DATA_WIDTH-1:0] RD    //read data
 );
 
