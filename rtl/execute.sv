@@ -42,6 +42,7 @@ always_comb begin //Forward MuxA
     2'b00: SrcAE = RD1E;
     2'b01: SrcAE = ResultW;
     2'b10: SrcAE = ALUResultM; 
+    default:;
     endcase
 end
 
@@ -52,6 +53,7 @@ always_comb begin //Forward MuxB
     2'b00: WriteDataE = RD2E;
     2'b01: WriteDataE = ResultW;
     2'b10: WriteDataE = ALUResultM; 
+    default:;
     endcase
 
 end
