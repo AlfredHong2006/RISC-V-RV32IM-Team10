@@ -17,7 +17,7 @@ module pipe_fd #(
     output logic [DATA_WIDTH-1:0]  InstrD
 );
 
-always_ff @(posedge clk or posedge rst) begin
+always_ff @(posedge clk) begin
     if (rst) begin
         PCD      <= '0;
         PCPlus4D <= '0;

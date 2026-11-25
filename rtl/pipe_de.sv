@@ -43,7 +43,7 @@ module pipe_de #(
     output logic [2:0] ALUControlE,
     output logic [2:0] Funct3E
 );
-always_ff @(posedge clk or posedge rst) begin
+always_ff @(posedge clk) begin
     if (rst || clr) begin
         PCE             <= '0;
         PCPlus4E        <= '0;
