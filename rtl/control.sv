@@ -62,7 +62,7 @@ always_comb begin
     PCSrc = 2'b10;
     RegWrite = 1'b1;
     ALUSrc = 1'b1;
-    ImmSrc = 2'b00;
+    ImmSrc = 3'b000;
     ALUControl = 3'b000; //add 
     end
 
