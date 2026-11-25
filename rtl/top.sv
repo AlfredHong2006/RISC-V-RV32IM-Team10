@@ -57,10 +57,8 @@ module top #(
     logic [DATA_WIDTH-1:0] WriteDataE;
 
     logic [4:0]RdE;
-     /* verilator lint_off UNUSED */ 
     logic [4:0]Rs1E;
     logic [4:0]Rs2E;
-     /* verilator lint_on UNUSED */ 
 
     logic [2:0] Funct3E;
     logic [2:0]ALUControlE;
@@ -108,11 +106,7 @@ module top #(
     logic Flush;
 
 
-//Delete Later since there's no hazards
-assign ForwardAE = 0;
-assign ForwardBE = 0;
-assign Stall = 0;
-assign Flush = 0;
+
 
 fetch fetch(
     .clk(clk),
@@ -180,6 +174,22 @@ execute execute(
 
 );
 
+memory memory(
+    .clk(clk),
+    .MemWriteM(MemWriteM),
+    .ALUResultM(ALUResultM),
+    .WriteDataM(WriteDataM),
+    .ReadDataM(ReadDataM)
+);
+
+writeback writeback(
+    .ResultSrcW(ResultSrcW),
+    .PCPlus4W(PCPlus4W),
+    .ReadDataW(ReadDataW),
+    .ALUResultW(ALUResultW),
+    .ResultW(ResultW)
+);
+
 pipe_em pipe_em(
     .clk(clk),
     .rst(rst),
@@ -222,9 +232,11 @@ pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
     .rst(rst),
     .en(!Stall),
     .clr(Flush),
+
     .PCF(PCF),
     .PCPlus4F(PCPlus4F),
     .InstrF(InstrF),
+
     .PCD(PCD),
     .PCPlus4D(PCPlus4D),
     .InstrD(InstrD)
@@ -234,6 +246,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .clk(clk),
     .rst(rst),
     .clr(Stall | Flush),
+
     .PCD(PCDout),
     .PCPlus4D(PCPlus4D),
     .RD1D(RD1D),
@@ -251,6 +264,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUSrcD(ALUSrcD),
     .ALUControlD(ALUControlD),
     .Funct3D(Funct3D),
+
     .PCE(PCE),
     .PCPlus4E(PCPlus4E),
     .RD1E(RD1E),
@@ -271,20 +285,23 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
 
 );
 
-memory memory(
-    .clk(clk),
-    .MemWriteM(MemWriteM),
-    .ALUResultM(ALUResultM),
-    .WriteDataM(WriteDataM),
-    .ReadDataM(ReadDataM)
-);
 
-writeback writeback(
-    .ResultSrcW(ResultSrcW),
-    .PCPlus4W(PCPlus4W),
-    .ReadDataW(ReadDataW),
-    .ALUResultW(ALUResultW),
-    .ResultW(ResultW)
+hazard hazard(
+    .Rs1D(Rs1D),
+    .Rs2D(Rs2D),
+    .Rs1E(Rs1E),
+    .Rs2E(Rs2E),
+    .RdE(RdE),
+    .RdM(RdM),
+    .RdW(RdW),
+    .RegWriteM(RegWriteM),
+    .RegWriteW(RegWriteW),
+    .ResultSrcE(ResultSrcE),
+    .PCSrcE(PCSrcE),
+    .ForwardAE(ForwardAE),
+    .ForwardBE(ForwardBE),
+    .Stall(Stall),
+    .Flush(Flush)
 );
 
 endmodule
