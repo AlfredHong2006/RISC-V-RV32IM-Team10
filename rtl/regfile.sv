@@ -21,7 +21,7 @@ module regfile #(
     assign a0 = registers[10]; // a0 is register x10
 
     // write port (sequential)
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (WE3 && (AD3 != 0)) begin
             registers[AD3] <= WD3;
         end
