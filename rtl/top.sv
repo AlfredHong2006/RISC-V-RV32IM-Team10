@@ -26,6 +26,7 @@ module top #(
     logic [DATA_WIDTH-1:0] InstrD;
     logic [DATA_WIDTH-1:0]ImmExtD;
     logic [DATA_WIDTH-1:0] PCPlus4D;
+    logic [DATA_WIDTH-1:0]PCDout; //For Decode_stage logic
 
     logic [4:0]RdD;
     logic [4:0]Rs1D;
@@ -111,8 +112,70 @@ assign ForwardBE = 0;
 assign Stall = 0;
 assign Flush = 0;
 
+fetch fetch(
+    .clk(clk),
+    .rst(rst),
+    .Stall(Stall),
+    .PCSrcE((PCSrcE)),
+    .PCTargetE(PCTargetE),
+    .PCF(PCF),
+    .PCPlus4F(PCPlus4F),
+    .InstrF(InstrF)
+);
+
+// pipe_fd and pipe_de - wait for ridhima
+
+decode_stage decode_stage(
+
+    .clk(clk),
+    .pc_in(PCD),
+    .instr_in(InstrD),
+    .reg_write_en_wb(RegWriteW),
+    .rd_wb(RdW),
+    .wb_data(ResultW),
+    .pc_out(PCDout),
+    .rd1_out(RD1D),
+    .rd2_out(RD2D),
+    .imm_out(ImmExtD),
+    .reg_write_out(RegWriteD),
+    .alu_control_out(ALUControlD),
+    .alu_src_out(ALUSrcD),
+
+    .result_src_out(ResultSrcD),
+    .mem_write_out(MemWriteD),
+    .branch_out(BranchD),
+    .jump_out(JumpD),
+    .jalr_out(JalrD),
+    .rs1_out(Rs1D),
+    .rs2_out(Rs2D),
+    .rd_out(RdD),
+    .funct3_out(Funct3D),
+    .a0(a0)
+
+
+);
+
 execute execute(
-    .JumpE(JumpE)
+    .JumpE(JumpE),
+    .BranchE(BranchE),
+    .ALUControlE(ALUControlE),
+    .ALUSrcE(ALUSrcE),
+    .RD1E(RD1E),
+    .RD2E(RD2E),
+    .PCE(PCE),
+    .ImmExtE(ImmExtE),
+    .JalrE(JalrE),
+    .Funct3E(Funct3E),
+    .ForwardAE(ForwardAE),
+    .ForwardBE(ForwardBE),
+    .ALUResultM(ALUResultM),
+    .ResultW(ResultW),
+    .ALUResultE(ALUResultE),
+    .WriteDataE(WriteDataE),
+    .PCTargetE(PCTargetE),
+    .PCSrcE(PCSrcE)
+
+
 );
 
 endmodule
