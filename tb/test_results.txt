@@ -1,0 +1,40 @@
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.032 MB sources in 10 modules, into 0.103 MB in 10 C++ files needing 0.000 MB
+- Verilator: Walltime 0.424 s (elab=0.004, cvt=0.063, bld=0.000); cpu 0.082 s on 1 threads; alloced 8.672 MB
+make: Entering directory '/mnt/c/Users/Ojas0/Team10/tb/obj_dir'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -Os  -c -o verify.o ../tests/verify.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated_vcd_c.o /usr/share/verilator/include/verilated_vcd_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vdut.cpp Vdut___024root__DepSet_h96d12fb6__0.cpp Vdut___024root__DepSet_h5056ad81__0.cpp Vdut__Trace__0.cpp Vdut___024root__Slow.cpp Vdut___024root__DepSet_h96d12fb6__0__Slow.cpp Vdut___024root__DepSet_h5056ad81__0__Slow.cpp Vdut__Syms.cpp Vdut__Trace__0__Slow.cpp Vdut__TraceDecls__0__Slow.cpp > Vdut__ALL.cpp
+echo "" > Vdut__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o Vdut__ALL.o Vdut__ALL.cpp
+g++    verify.o verilated.o verilated_vcd_c.o verilated_threads.o Vdut__ALL.a   -L/opt/local/lib -lgtest -lgtest_main -lpthread  -pthread -lpthread -latomic   -o Vdut
+rm Vdut__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/c/Users/Ojas0/Team10/tb/obj_dir'
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from CpuTestbench
+[ RUN      ] CpuTestbench.TestAddiBne
+Rom load
+[       OK ] CpuTestbench.TestAddiBne (380 ms)
+[ RUN      ] CpuTestbench.TestLiAdd
+Rom load
+[       OK ] CpuTestbench.TestLiAdd (407 ms)
+[ RUN      ] CpuTestbench.TestLbuSb
+Rom load
+[       OK ] CpuTestbench.TestLbuSb (492 ms)
+[ RUN      ] CpuTestbench.TestJalRet
+Rom load
+[       OK ] CpuTestbench.TestJalRet (294 ms)
+[ RUN      ] CpuTestbench.TestPdf
+Rom load
+[       OK ] CpuTestbench.TestPdf (2804 ms)
+[ RUN      ] CpuTestbench.TestF1Lights
+Rom load
+[       OK ] CpuTestbench.TestF1Lights (236 ms)
+[----------] 6 tests from CpuTestbench (4634 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (4643 ms total)
+[  PASSED  ] 6 tests.
