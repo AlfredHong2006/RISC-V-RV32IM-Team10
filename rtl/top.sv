@@ -178,5 +178,57 @@ execute execute(
 
 );
 
+pipe_em pipe_em(
+    .clk(clk),
+    .rst(rst),
+    .ALUResultE((ALUResultE)),
+    .WriteDataE((WriteDataE)),
+    .PCPlus4E(PCPlus4E),
+    .RdE(RdE),
+    .ResultSrcE(ResultSrcE),
+    .MemWriteE(MemWriteE),
+    .RegWriteE(RegWriteE),
+    .ALUResultM(ALUResultM),
+    .WriteDataM(WriteDataM),
+    .PCPlus4M(PCPlus4M),
+    .RdM(RdM),
+    .ResultSrcM(ResultSrcM),
+    .MemWriteM(MemWriteM),
+    .RegWriteM(RegWriteM)
+);
+
+pipe_mw pipe_mw(
+    .clk(clk),
+    .rst(rst),
+    .ALUResultM((ALUResultM)),
+    .ReadDataM(ReadDataM),
+    .PCPlus4M(PCPlus4M),
+    .RdM(RdM),
+    .ResultSrcM(ResultSrcM),
+    .RegWriteM(RegWriteM),
+
+    .ALUResultW(ALUResultW),
+    .ReadDataW(ReadDataW),
+    .PCPlus4W(PCPlus4W),
+    .RdW(RdW),
+    .ResultSrcW(ResultSrcW),
+    .RegWriteW(RegWriteW)
+);
+memory memory(
+    .clk(clk),
+    .MemWriteM(MemWriteM),
+    .ALUResultM(ALUResultM),
+    .WriteDataM(WriteDataM),
+    .ReadDataM(ReadDataM)
+);
+
+writeback writeback(
+    .ResultSrcW(ResultSrcW),
+    .PCPlus4W(PCPlus4W),
+    .ReadDataW(ReadDataW),
+    .ALUResultW(ALUResultW),
+    .ResultW(ResultW)
+);
+
 endmodule
 
