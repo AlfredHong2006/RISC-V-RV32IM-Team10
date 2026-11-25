@@ -23,6 +23,7 @@ lights:
 
     jal     ra, random              # find a random value for a random delay
     add     a2, s1, s1
+    add     a2, a2, a2              # added this line because the random changes to the delay were not noticable across tests at the start of the primitive sequence
     addi    a2, a2, STEP_DELAY      # add STEP_DELAY to the random value to ensure there is a minimum delay
     jal     ra, delay               # execute the delay by switching to the delay subroutine
 
