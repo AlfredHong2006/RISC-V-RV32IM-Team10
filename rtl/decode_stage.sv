@@ -1,9 +1,8 @@
 module decode_stage #(
     parameter DATA_WIDTH = 32
 )(
-    // clk and reset
+    // clk
     input logic clk,
-    input logic rst,
 
     // inputs from FD
     input logic[DATA_WIDTH-1:0] pc_in,
@@ -30,7 +29,8 @@ module decode_stage #(
     output logic [4:0] rs1_out,
     output logic [4:0] rs2_out,
     output logic [4:0] rd_out,
-    output logic [2:0] funct3_out
+    output logic [2:0] funct3_out,
+    output logic [DATA_WIDTH-1:0] a0
 );
 
     logic [4:0] rs1;
@@ -66,13 +66,14 @@ module decode_stage #(
     // instantiating register file
     regfile unit_regfile(
         .clk (clk),
-        .we3 (reg_write_en_wb),
-        .a1  (rs1),
-        .a2  (rs2),
-        .a3  (rd_wb),
-        .wd3 (wb_data),
-        .rd1 (rd1_out),
-        .rd2 (rd2_out)
+        .WE3 (reg_write_en_wb),
+        .AD1  (rs1),
+        .AD2  (rs2),
+        .AD3  (rd_wb),
+        .WD3 (wb_data),
+        .RD1 (rd1_out),
+        .RD2(rd2_out),
+        .a0(a0)
     );
 
     // instantiating sign extender
