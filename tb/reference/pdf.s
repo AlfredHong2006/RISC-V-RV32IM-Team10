@@ -35,9 +35,9 @@ _loop2:                         # repeat
 
 display:    # function send PDF array value to a0 for display
     LI      a1, 0               # a1 = offset into pdf array
-    LI      a2, 255             # a2 = max index of pdf array
+    LI      a2, 256             # a2 = max index of pdf array, changed to 256 to ensure all bins are read
 _loop3:                         # repeat
-    LBU     a0, base_pdf(a1)    #   a0 = mem[base_pdf+a1)
+    LBU     a0, base_pdf(a1)    #   a0 = mem[base_pdf+a1]
     addi    a1, a1, 1           #   incr 
     BNE     a1, a2, _loop3      # until end of pdf array
     RET
