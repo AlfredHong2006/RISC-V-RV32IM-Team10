@@ -47,4 +47,20 @@ On a miss, `memory.sv` raises `MemStall`, which goes into `hazard.sv`. The whole
 | `en` on `pipe_de/em/mw` | Ridhima / Pravi **(confirm)** | Freeze support |
 | Performance counters | Ridhima | L1/L2 hits and misses, cycles, stall cycles |
 
+
+## module - cache_storage
+SET_BITS = 9 (4kb so 4096/4 = 1024 blcoks / 2 = 512 sets) for Level 1.
+SET_BITS = 11 (16kb -> by same logic 2048 sets)
+
+TAG_BITS = 30 - SET_BITS (21 for L1 and 19 for L2)
+V0, V1 for V value way (V0 = Way0)
+Tag0, Tag1 for Way0/1
+U (either 0/1) - LRU is (0 = way 0, 1 = way 1)
+
+Way (0/1) which way to write when WE =1 -> Controller chooses this. 
+Set
+clk, rst, Data0, Data1, WE, WTag, WData, UNext, UWE (write enable)
+
+
+
 Each issue: branch off `Cache`, PR base `Cache`, unit tests required. The exact port lists get agreed in each PR.
