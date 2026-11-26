@@ -5,11 +5,7 @@ module datamem #(
     input  logic                  WE,   //write enable
     input  logic                  word, //word or byte - new port
     input  logic [DATA_WIDTH-1:0] A,    //alu result
-
-    /* verilator lint_off UNUSED */
     input  logic [DATA_WIDTH-1:0] WD,   //write data
-    /* verilator lint_on UNUSED */
-    
     output logic [DATA_WIDTH-1:0] RD    //read data
 );
 
@@ -35,8 +31,18 @@ module datamem #(
 //synchronous write - sb
     always_ff @(posedge clk) begin
         if (WE && A[31:17] == '0) begin //includes bounds check
-            mem[A[ADDR_WIDTH-1:0]] <= WD[7:0];
+            if (word)begin //word = 1 -> reads and writes 4 bytes, else: reads only 1 byte.
+                mem[A[ADDR_WIDTH-1:0]] <= WD[7:0];
+                mem[A[ADDR_WIDTH-1:0] + 17'd1] <= WD[15:8];
+                mem[A[ADDR_WIDTH-1:0] + 17'd2] <= WD[23:16];
+                mem[A[ADDR_WIDTH-1:0] + 17'd3] <= WD[31:24]; // write mem[A+1] to address A+1, mem[A+2] to address A+2... so on
+            end
+            else begin
+                mem[A[ADDR_WIDTH-1:0]] <= WD[7:0];
+            end
         end
+        
+
     end
 
 endmodule
