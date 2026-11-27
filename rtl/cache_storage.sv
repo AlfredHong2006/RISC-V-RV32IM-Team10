@@ -8,7 +8,7 @@ module cache_storage #(
     input logic [SET_BITS-1:0] Set,
     input logic [ADDR_WIDTH-SET_BITS-3:0] WTag,
     input logic [DATA_WIDTH-1:0] WData,
-    input logic way,
+    input logic Way,
     input logic WE,
     input logic UNext, UWE,
 
@@ -55,7 +55,7 @@ always_ff @(posedge clk) begin
 
     else begin 
         if(WE) begin
-            if (!way) begin
+            if (!Way) begin
                 cV0[Set] <= '1;
                 cTag0[Set] <= WTag;
                 cData0[Set] <= WData;
