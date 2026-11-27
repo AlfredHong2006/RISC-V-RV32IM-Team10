@@ -19,54 +19,59 @@ module cache_storage #(
 );
 
 localparam TAG_WIDTH = ADDR_WIDTH - SET_BITS -2;
-localparam SET_WIDTH = 2*DATA_WIDTH + 2*TAG_WIDTH +3;
+// localparam SET_WIDTH = 2*DATA_WIDTH + 2*TAG_WIDTH +3;
 
-logic [SET_WIDTH-1:0] cache[0:2**SET_BITS-1];
+// logic [SET_WIDTH-1:0] cache[0:2**SET_BITS-1];
+
+logic [0:0] cV0[0:2**SET_BITS-1];
+logic [0:0] cV1[0:2**SET_BITS-1];
+logic [TAG_WIDTH-1:0] cTag0[0:2**SET_BITS-1];
+logic [TAG_WIDTH-1:0] cTag1[0:2**SET_BITS-1];
+logic [DATA_WIDTH-1:0] cData0[0:2**SET_BITS-1];
+logic [DATA_WIDTH-1:0] cData1[0:2**SET_BITS-1];
+logic [0:0] cU[0:2**SET_BITS-1];    
 
 
 //asynchronous read
 always_comb begin
-    V0 = cache[Set][SET_WIDTH-1];
-    V1 = cache[Set][SET_WIDTH/2];
-    Tag0 = cache[Set][SET_WIDTH-2:SET_WIDTH-2-TAG_WIDTH];
-    Tag1 = cache[Set][SET_WIDTH/2-1:SET_WIDTH/2-1-TAG_WIDTH];
-    Data0 = cache[Set][SET_WIDTH-2-TAG_WIDTH:SET_WIDTH/2-1];
-    Data1 = cache[Set][SET_WIDTH/2-1-TAG_WIDTH:1];
-    U = cache[Set][0];
+    V0 = cV0[Set];
+    V1 = cV1[Set];
+    U = cU[Set];
 end
 
 //sychronous write
 always_ff @(posedge clk) begin
     if (rst) begin
         for (int i = 0; i < 2**SET_BITS; i++) begin
-            cache[i] = '0;
+            cV0[i] = '0;
+            cV1[i] = '0;
+            cTag0[i] = '0;
+            cTag1[i] = '0;
+            cData0[i] = '0;
+            cData1[i] = '0;
+            cU[i] = '0;
         end
     end
 
     else begin 
         if(WE) begin
             if (!way) begin
-                cache[Set][SET_WIDTH-1] <= '1; //v0
-                cache[Set][SET_WIDTH-2:SET_WIDTH-2-TAG_WIDTH] <= WTag;
-             cache[Set][SET_WIDTH-2-TAG_WIDTH:SET_WIDTH/2-1] <= WData;
+                cV0[Set] <= '1;
+                cTag0[Set] <= WTag;
+                cData0[Set] <= WData;
             end
             else begin
-                cache[Set][SET_WIDTH/2] <= '1; //v1
-                cache[Set][SET_WIDTH/2-1:SET_WIDTH/2-1-TAG_WIDTH] <= WTag;
-                cache[Set][SET_WIDTH/2-1-TAG_WIDTH:1] <= WData;
+                cV1[Set] <= '1; //v1
+                cTag1[Set] <= WTag;
+                cData1[Set] <= WData;
             end
         end
 
         if (UWE) begin
-            cache[Set][0] <= UNext;
+            cU[Set] <= UNext;
         end
     end
 end
 
 endmodule
-
-
-
-
-
 
