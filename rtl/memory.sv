@@ -23,6 +23,12 @@ logic [31:0] StoredWord; //holds 32 bit going into main memory if changed by sb 
 /*verilator lint_off UNUSED */
 logic Ready;
 /*verilator lint_on UNUSED*/
+logic L2MemReq;
+logic L2MemWE;
+logic L2MemReady;
+logic [DATA_WIDTH-1:0] L2MemA;
+logic [DATA_WIDTH-1:0] L2MemRD;
+logic [DATA_WIDTH-1:0] L2MemWD;
 
 assign MemReqM = MemWriteM | (ResultSrcM == 2'b01); //Load: 2'b01 or store
 
@@ -51,7 +57,7 @@ always_comb begin
 end
 
 
-
+//Memory.sv-> L1 -> L2 -> Main
 main_memory #(
     .N_DELAY(8'd0)
 )
@@ -59,12 +65,30 @@ main_memory(
 
     .clk(clk),
     .rst(rst),
+    .Req(L2MemReq),
+    .WE(L2MemWE),
+    .A(L2MemA),
+    .WD(L2MemWD),
+    .RD(L2MemRD),
+    .Ready(L2MemReady)
+);
+
+L2_cache L2_cache(
+    .clk(clk),
+    .rst(rst),
     .Req(MemReqM),
     .WE(MemWriteM),
     .A(ALUResultM),
     .WD(StoredWord),
     .RD(Word),
-    .Ready(Ready)
+    .Ready(Ready),
+
+    .MemRD(L2MemRD),
+    .MemReady(L2MemReady),
+    .MemReq(L2MemReq),
+    .MemWE(L2MemWE),
+    .MemA(L2MemA),
+    .MemWD(L2MemWD)
 );
 
 endmodule
