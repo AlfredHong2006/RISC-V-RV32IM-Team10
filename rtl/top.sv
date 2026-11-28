@@ -179,7 +179,9 @@ memory memory(
     .MemWriteM(MemWriteM),
     .ALUResultM(ALUResultM),
     .WriteDataM(WriteDataM),
-    .ReadDataM(ReadDataM)
+    .ReadDataM(ReadDataM),
+    .rst(rst),
+    .ResultSrcM(ResultSrcM)
 );
 
 writeback writeback(
