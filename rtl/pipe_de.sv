@@ -4,6 +4,7 @@ module pipe_de #(
     input logic clk,
     input logic rst,
     input logic clr,
+    input logic en,
 
     // inputs from decode stage
     input logic [DATA_WIDTH-1:0] PCD,
@@ -44,7 +45,8 @@ module pipe_de #(
     output logic [2:0] Funct3E
 );
 always_ff @(posedge clk) begin
-    if (rst || clr) begin
+    // synchronous reset
+    if (rst) begin
         PCE             <= '0;
         PCPlus4E        <= '0;
         RD1E            <= '0;
@@ -62,24 +64,47 @@ always_ff @(posedge clk) begin
         ALUSrcE         <= 1'b0;
         ALUControlE     <= '0;
         Funct3E         <= '0;
-    end else begin
-        PCE             <= PCD;
-        PCPlus4E        <= PCPlus4D;
-        RD1E            <= RD1D;
-        RD2E            <= RD2D;
-        ImmExtE         <= ImmExtD;
-        Rs1E            <= Rs1D;
-        Rs2E            <= Rs2D;
-        RdE             <= RdD;
-        RegWriteE       <= RegWriteD;
-        ResultSrcE      <= ResultSrcD;
-        MemWriteE       <= MemWriteD;
-        BranchE         <= BranchD;
-        JumpE           <= JumpD;
-        JalrE           <= JalrD;
-        ALUSrcE         <= ALUSrcD;
-        ALUControlE     <= ALUControlD;
-        Funct3E         <= Funct3D;
+    // pipeline enable
+    // when en = 0, the register blocks clr
+    end else if (en)begin
+        // pipeline clear
+        if (clr) begin
+            PCE             <= '0;
+            PCPlus4E        <= '0;
+            RD1E            <= '0;
+            RD2E            <= '0;
+            ImmExtE         <= '0;
+            Rs1E            <= '0;
+            Rs2E            <= '0;
+            RdE             <= '0;
+            RegWriteE       <= 1'b0;
+            ResultSrcE      <= '0;
+            MemWriteE       <= 1'b0;
+            BranchE         <= 1'b0;
+            JumpE           <= 1'b0;
+            JalrE           <= 1'b0;
+            ALUSrcE         <= 1'b0;
+            ALUControlE     <= '0;
+            Funct3E         <= '0;
+        end else begin
+            PCE             <= PCD;
+            PCPlus4E        <= PCPlus4D;
+            RD1E            <= RD1D;
+            RD2E            <= RD2D;
+            ImmExtE         <= ImmExtD;
+            Rs1E            <= Rs1D;
+            Rs2E            <= Rs2D;
+            RdE             <= RdD;
+            RegWriteE       <= RegWriteD;
+            ResultSrcE      <= ResultSrcD;
+            MemWriteE       <= MemWriteD;
+            BranchE         <= BranchD;
+            JumpE           <= JumpD;
+            JalrE           <= JalrD;
+            ALUSrcE         <= ALUSrcD;
+            ALUControlE     <= ALUControlD;
+            Funct3E         <= Funct3D;
+        end
     end
 end
 

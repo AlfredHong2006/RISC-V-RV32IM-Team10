@@ -3,6 +3,7 @@ module pipe_mw #(
 )(
     input  logic                  clk,
     input  logic                  rst,
+    input  logic                  en,
 
     input  logic [DATA_WIDTH-1:0] ALUResultM,
     input  logic [DATA_WIDTH-1:0] ReadDataM,
@@ -20,6 +21,7 @@ module pipe_mw #(
 );
 
     always_ff @(posedge clk) begin
+        // synchronous reset
         if (rst) begin
             ALUResultW <= '0;
             ReadDataW  <= '0;
@@ -28,8 +30,8 @@ module pipe_mw #(
             ResultSrcW <= '0;
             RegWriteW  <= '0;
         end 
-        
-        else begin
+        // holds current state when en = 0 (frozen during cache stall)
+        else if(en) begin
             ALUResultW <= ALUResultM;
             ReadDataW  <= ReadDataM;
             PCPlus4W   <= PCPlus4M;
