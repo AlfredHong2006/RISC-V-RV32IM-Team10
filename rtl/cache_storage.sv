@@ -48,9 +48,9 @@ always_ff @(posedge clk) begin
     if (rst) begin
         // resetting V and U bits to 0 for each set
         for (int i = 0; i < 2**SET_BITS; i++) begin
-            cV0[i] = '0;
-            cV1[i] = '0;
-            cU[i] = '0;
+            cV0[i] <= '0;
+            cV1[i] <= '0;
+            cU[i] <= '0;
         end
     end
 
