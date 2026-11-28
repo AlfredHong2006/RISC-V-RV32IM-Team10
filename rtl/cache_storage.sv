@@ -23,13 +23,13 @@ localparam TAG_WIDTH = ADDR_WIDTH - SET_BITS -2;
 // defining cache as several seperate arrays
 // each array is a specific field in the cache
 // with each index representing a set in the cache
-logic [0:0] cV0[0:2**SET_BITS-1];
-logic [0:0] cV1[0:2**SET_BITS-1];
+logic [2**SET_BITS-1:0]cV0;
+logic [2**SET_BITS-1:0]cV1;
 logic [TAG_WIDTH-1:0] cTag0[0:2**SET_BITS-1];
 logic [TAG_WIDTH-1:0] cTag1[0:2**SET_BITS-1];
 logic [DATA_WIDTH-1:0] cData0[0:2**SET_BITS-1];
 logic [DATA_WIDTH-1:0] cData1[0:2**SET_BITS-1];
-logic [0:0] cU[0:2**SET_BITS-1];    
+logic  [2**SET_BITS-1:0]cU;    
 
 
 //asynchronous read
@@ -47,11 +47,10 @@ end
 always_ff @(posedge clk) begin
     if (rst) begin
         // resetting V and U bits to 0 for each set
-        for (int i = 0; i < 2**SET_BITS; i++) begin
-            cV0[i] <= '0;
-            cV1[i] <= '0;
-            cU[i] <= '0;
-        end
+
+        cV0 <= '0;
+        cV1 <= '0;
+        cU <= '0;
     end
 
     else begin 
