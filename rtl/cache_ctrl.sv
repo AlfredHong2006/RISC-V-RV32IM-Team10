@@ -92,8 +92,8 @@ always_comb begin
         ReplaceWay = 1'b0;  // way 0 empty
     end
 
-    else if begin 
-        (!V1) ReplaceWay = 1'b1;  // way 1 empty
+    else if (!V1) begin 
+        ReplaceWay = 1'b1;  // way 1 empty
     end
     
     else begin 
@@ -125,8 +125,8 @@ always_comb begin
         StorageWE = 1'b1;   
     end
 
-    else if begin 
-        (!Hit) StorageWE = 1'b1;   
+    else if (!Hit) begin 
+         StorageWE = 1'b1;   
     end
     
     else begin 

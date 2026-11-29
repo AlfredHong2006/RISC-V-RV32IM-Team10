@@ -208,7 +208,8 @@ pipe_em pipe_em(
     .RdM(RdM),
     .ResultSrcM(ResultSrcM),
     .MemWriteM(MemWriteM),
-    .RegWriteM(RegWriteM)
+    .RegWriteM(RegWriteM),
+    .en(1'b1)
 );
 
 pipe_mw pipe_mw(
@@ -226,7 +227,8 @@ pipe_mw pipe_mw(
     .PCPlus4W(PCPlus4W),
     .RdW(RdW),
     .ResultSrcW(ResultSrcW),
-    .RegWriteW(RegWriteW)
+    .RegWriteW(RegWriteW),
+    .en(1'b1)
 );
 
 pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
@@ -248,6 +250,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .clk(clk),
     .rst(rst),
     .clr(Stall | Flush),
+    .en(1'b1),
 
     .PCD(PCDout),
     .PCPlus4D(PCPlus4D),
