@@ -3,6 +3,7 @@ module pipe_em #(
 )(
     input logic                  clk,
     input logic                  rst,
+    input logic                  en,
 
     input logic [DATA_WIDTH-1:0] ALUResultE,
     input logic [DATA_WIDTH-1:0] WriteDataE,
@@ -23,6 +24,7 @@ module pipe_em #(
 );
 
 always_ff@(posedge clk) begin
+    // synchronous reset 
     if (rst) begin
         ALUResultM <= '0;
         WriteDataM <= '0;
@@ -31,9 +33,8 @@ always_ff@(posedge clk) begin
         ResultSrcM <= '0;
         MemWriteM <= '0;
         RegWriteM <= '0;
-    end
-
-    else begin
+    // holds current state when en = 0 (frozen during cache stall)
+    end else if (en) begin
         ALUResultM <= ALUResultE;
         WriteDataM <= WriteDataE;
         PCPlus4M <= PCPlus4E;
@@ -42,6 +43,5 @@ always_ff@(posedge clk) begin
         MemWriteM <= MemWriteE;
         RegWriteM <= RegWriteE;
     end
-
 end
 endmodule

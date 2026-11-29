@@ -13,14 +13,18 @@ module hazard (
     input logic       RegWriteW,
     input logic [1:0] ResultSrcE,              // instruction in execute is a load?
     input logic       PCSrcE,                  // instruction is a branch?
+    input logic MemStall,
 
     output logic [1:0] ForwardAE,
     output logic [1:0] ForwardBE,
     output logic       Stall,
-    output logic       Flush
+    output logic       Flush,
+    output logic Freeze
 );
 
 logic LoadE;
+
+assign Freeze = MemStall;
 
 always_comb begin
     ForwardAE = 0;
