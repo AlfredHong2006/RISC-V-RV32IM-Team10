@@ -85,6 +85,7 @@ module top #(
 
     logic RegWriteM;
     logic MemWriteM;
+    logic MemStall;
 
     //W
 
@@ -104,6 +105,7 @@ module top #(
     logic [1:0] ForwardBE;
     logic Stall;
     logic Flush;
+    logic Freeze;
 
 
 
@@ -111,7 +113,7 @@ module top #(
 fetch fetch(
     .clk(clk),
     .rst(rst),
-    .Stall(Stall),
+    .Stall(Stall | Freeze),
     .PCSrcE((PCSrcE)),
     .PCTargetE(PCTargetE),
     .PCF(PCF),
@@ -181,7 +183,8 @@ memory memory(
     .WriteDataM(WriteDataM),
     .ReadDataM(ReadDataM),
     .rst(rst),
-    .ResultSrcM(ResultSrcM)
+    .ResultSrcM(ResultSrcM),
+    .MemStall(MemStall)
 );
 
 writeback writeback(
@@ -209,7 +212,7 @@ pipe_em pipe_em(
     .ResultSrcM(ResultSrcM),
     .MemWriteM(MemWriteM),
     .RegWriteM(RegWriteM),
-    .en(1'b1)
+    .en(!Freeze)
 );
 
 pipe_mw pipe_mw(
@@ -228,14 +231,14 @@ pipe_mw pipe_mw(
     .RdW(RdW),
     .ResultSrcW(ResultSrcW),
     .RegWriteW(RegWriteW),
-    .en(1'b1)
+    .en(!Freeze)
 );
 
 pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
     .clk(clk),
     .rst(rst),
-    .en(!Stall),
-    .clr(Flush),
+    .en(!(Stall | Freeze)), //load use stall: stop
+    .clr(Flush & !Freeze), //clear FD on branch flush but not if it's frozen
 
     .PCF(PCF),
     .PCPlus4F(PCPlus4F),
@@ -250,7 +253,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .clk(clk),
     .rst(rst),
     .clr(Stall | Flush),
-    .en(1'b1),
+    .en(!Freeze),
 
     .PCD(PCDout),
     .PCPlus4D(PCPlus4D),
@@ -306,7 +309,9 @@ hazard hazard(
     .ForwardAE(ForwardAE),
     .ForwardBE(ForwardBE),
     .Stall(Stall),
-    .Flush(Flush)
+    .Flush(Flush),
+    .MemStall(MemStall),
+    .Freeze(Freeze)
 );
 
 endmodule

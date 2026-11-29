@@ -14,7 +14,10 @@ module memory #(
     input logic rst,
     input logic [1:0] ResultSrcM, //for if the instruction a load
 
-    output logic [DATA_WIDTH-1:0] ReadDataM
+    output logic [DATA_WIDTH-1:0] ReadDataM,
+    /*verilator lint_off UNUSED */
+    output logic MemStall
+    /*verilator lint_on UNUSED*/
 );
 
 logic MemReqM; //if load or store, Req = 1
@@ -29,6 +32,15 @@ logic L2MemReady;
 logic [DATA_WIDTH-1:0] L2MemA;
 logic [DATA_WIDTH-1:0] L2MemRD;
 logic [DATA_WIDTH-1:0] L2MemWD;
+
+logic  L1toL2Req;
+logic L1toL2WE;
+logic [DATA_WIDTH-1:0] L1toL2A;
+logic [DATA_WIDTH-1:0] L1toL2WD;
+logic [DATA_WIDTH-1:0] L2toL1RD;
+logic  L2toL1Ready;
+
+
 
 assign MemReqM = MemWriteM | (ResultSrcM == 2'b01); //Load: 2'b01 or store
 
@@ -59,7 +71,7 @@ end
 
 //Memory.sv-> L1 -> L2 -> Main
 main_memory #(
-    .N_DELAY(8'd0)
+    .N_DELAY(8'd4)
 )
 main_memory(
 
@@ -73,15 +85,18 @@ main_memory(
     .Ready(L2MemReady)
 );
 
-L2_cache L2_cache(
+L2_cache #(
+    .N_L2_CYCLE(8'd2)
+    )
+L2_cache(
     .clk(clk),
     .rst(rst),
-    .Req(MemReqM),
-    .WE(MemWriteM),
-    .A(ALUResultM),
-    .WD(StoredWord),
-    .RD(Word),
-    .Ready(Ready),
+    .Req(L1toL2Req),
+    .WE(L1toL2WE),
+    .A(L1toL2A),
+    .WD(L1toL2WD),
+    .RD(L2toL1RD),
+    .Ready(L2toL1Ready),
 
     .MemRD(L2MemRD),
     .MemReady(L2MemReady),
@@ -89,6 +104,28 @@ L2_cache L2_cache(
     .MemWE(L2MemWE),
     .MemA(L2MemA),
     .MemWD(L2MemWD)
+);
+
+cache_ctrl cache_ctrl(
+    .clk(clk),
+    .rst(rst),
+    .A(ALUResultM),
+    .Req(MemReqM),
+    .WE(MemWriteM),
+    .WD(StoredWord),
+    
+    .L2RD(L2toL1RD),
+    .L2Ready(L2toL1Ready),
+    
+    .RD(Word),
+    .Ready(Ready),
+
+    .L2A(L1toL2A),
+    .L2Req(L1toL2Req),
+    .L2WE(L1toL2WE),
+    .L2WD(L1toL2WD),
+
+    .MemStall(MemStall)
 );
 
 endmodule
