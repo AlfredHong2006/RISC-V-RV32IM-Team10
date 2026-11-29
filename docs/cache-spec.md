@@ -12,9 +12,9 @@ All decisions are by Alfred; spec text drafted with Claude, reviewed and edited 
 | Sets | 512 | 2048 |
 | Address split | tag `[31:11]` · set `[10:2]` · byte `[1:0]` | tag `[31:13]` · set `[12:2]` · byte `[1:0]` |
 | Per way / per set | V + 21-bit tag + 32-bit data; 1 U bit per set | V + 19-bit tag + 32-bit data; 1 U bit per set |
-| Extra cycles on a hit | 0 | `N_L2` = 2 **(confirm)** |
+| Extra cycles on a hit | 0 | `N_L2` = 2 |
 
-Main memory: `N_MEM` = 10 extra cycles **(confirm)**, provided by a latency wrapper around `datamem`.
+Main memory: `N_MEM` = 4 extra cycles,  `main_memory.sv` is datamem plus delay counter
 
 - **Hit** = V && tag match per way (L9 S13, S16).
 - **Replacement:** true LRU, updated on hits and fills. U points to the LRU way (L9 S21). On a miss, fill an empty way first, otherwise way U.
@@ -42,9 +42,9 @@ On a miss, `memory.sv` raises `MemStall`, which goes into `hazard.sv`. The whole
 | `cache_storage.sv` | Pravi | V / tag / data for 2 ways + U per set; async read by set, sync write; size as a parameter so L2 reuses it |
 | `cache_ctrl.sv` | Ojas | Hit, way select, victim, LRU update, `MemStall` |
 | `hazard.sv` | Ojas | `MemStall` in → freeze out |
-| `l2_cache.sv` + `datamem` latency wrapper | Alfred | L2 with `N_L2`; wrapper with `N_MEM` |
+| `L2_cache.sv` and `main_memory.sv` | Alfred | L2 with `N_L2`; wrapper with `N_MEM` |
 | `memory.sv` | Alfred | Connects L1, L2 and the wrapper; byte select for `lbu`, byte merge for `sb` |
-| `en` on `pipe_de/em/mw` | Ridhima / Pravi **(confirm)** | Freeze support |
+| `en` on `pipe_de/em/mw` | Ridhima | Freeze support |
 | Performance counters | Ridhima | L1/L2 hits and misses, cycles, stall cycles |
 
 
