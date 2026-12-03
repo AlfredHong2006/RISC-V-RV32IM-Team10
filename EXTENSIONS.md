@@ -13,9 +13,12 @@ This file lists the extensions we are doing, who is doing each one, and where to
 
 The brief also allows "any extensions". Add a row here for each one we take on.
 
-| Extension | What it is | Owner | Branch | Status |
-|-----------|------------|-------|--------|--------|
-| | | | | |
+| Extension | What it is | Owner | Branch | README | Status |
+|-----------|------------|-------|--------|--------|--------|
+| M extension | Multiply and divide instructions (MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU) | Alfred | `M-Extension` | `docs/extensions/M-Extension_README.md` | In progress |
+| Branch predictor | Branch history table (BHT), branch target buffer (BTB) and return-address stack (RAS) to cut branch and jump penalties | Ojas | `Branch-Predictor` | `docs/extensions/Branch-Predictor_README.md` | In progress |
+| Instruction cache | Instruction cache with a next-line prefetcher | Ojas | `Instruction-Cache` | `docs/extensions/Instruction-Cache_README.md` | In progress |
+| FPGA synthesis | Synthesis with Yosys/nextpnr, reporting Fmax and resource use, and tuning the critical path | Ojas | `FPGA-Synthesis` | `docs/extensions/FPGA-Synthesis_README.md` | In progress |
 
 ## How we work on extensions
 
