@@ -89,7 +89,7 @@ always_ff @(posedge clk) begin
             ALUSrcE         <= 1'b0;
             ALUControlE     <= '0;
             Funct3E         <= '0;
-            MulDivE         <= 1'0;
+            MulDivE         <= 1'b0;
         end else begin
             PCE             <= PCD;
             PCPlus4E        <= PCPlus4D;

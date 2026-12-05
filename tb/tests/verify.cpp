@@ -50,7 +50,7 @@ TEST_F(CpuTestbench, TestMulDiv)
 {
     setupTest("6_muldiv");
     initSimulation();
-    runSimulation(CYCLES;
+    runSimulation(CYCLES);
     EXPECT_EQ(top_->a0, 16);
 }
 
