@@ -46,6 +46,14 @@ TEST_F(CpuTestbench, TestPdf)
     EXPECT_EQ(top_->a0, 15363);
 }
 
+TEST_F(CpuTestbench, TestMulDiv)
+{
+    setupTest("6_muldiv");
+    initSimulation();
+    runSimulation(CYCLES;
+    EXPECT_EQ(top_->a0, 16);
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);
