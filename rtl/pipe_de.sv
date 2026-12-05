@@ -24,6 +24,7 @@ module pipe_de #(
     input logic ALUSrcD,
     input logic [2:0] ALUControlD,
     input logic [2:0] Funct3D,
+    input logic MulDivD,
 
     //outputs to execute stage
     output logic [DATA_WIDTH-1:0] PCE,
@@ -42,7 +43,8 @@ module pipe_de #(
     output logic JalrE,
     output logic ALUSrcE,
     output logic [2:0] ALUControlE,
-    output logic [2:0] Funct3E
+    output logic [2:0] Funct3E,
+    output logic MulDivE
 );
 always_ff @(posedge clk) begin
     // synchronous reset
@@ -64,6 +66,7 @@ always_ff @(posedge clk) begin
         ALUSrcE         <= 1'b0;
         ALUControlE     <= '0;
         Funct3E         <= '0;
+        MulDivE         <= 1'b0;
     // pipeline enable
     // when en = 0, the register blocks clr
     end else if (en)begin
@@ -86,6 +89,7 @@ always_ff @(posedge clk) begin
             ALUSrcE         <= 1'b0;
             ALUControlE     <= '0;
             Funct3E         <= '0;
+            MulDivE         <= 1'0;
         end else begin
             PCE             <= PCD;
             PCPlus4E        <= PCPlus4D;
@@ -104,6 +108,7 @@ always_ff @(posedge clk) begin
             ALUSrcE         <= ALUSrcD;
             ALUControlE     <= ALUControlD;
             Funct3E         <= Funct3D;
+            MulDivE         <= MulDivD;
         end
     end
 end

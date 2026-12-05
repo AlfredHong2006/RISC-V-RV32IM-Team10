@@ -22,6 +22,7 @@ module execute #(
     input logic [1:0] ForwardBE,
     input logic [DATA_WIDTH-1:0]ALUResultM,
     input logic [DATA_WIDTH-1:0]ResultW,
+    input logic MulDivE,
 
     output logic [DATA_WIDTH-1:0]ALUResultE,
     output logic [DATA_WIDTH-1:0]WriteDataE,
@@ -32,6 +33,8 @@ module execute #(
 logic CondE;//same as ZeroE in the fowarding diagram, Zero:1 when Funct3E is True; 
 logic [DATA_WIDTH-1:0]SrcAE;
 logic [DATA_WIDTH-1:0] SrcBE ;
+logic [DATA_WIDTH-1:0] ALUOutE;
+logic [DATA_WIDTH-1:0] MulDivResultE;
 
 assign PCSrcE = JumpE | (BranchE & CondE);
 
@@ -65,10 +68,18 @@ alu alu( //port names from the new Spec
     .SrcB(SrcBE),
     .ALUControl(ALUControlE),
     .Funct3(Funct3E),
-    .ALUResult(ALUResultE),
+    .ALUResult(ALUOutE),
     .Cond(CondE) //replaces ZeroE
 );
 
+muldiv muldiv(
+    .SrcA(SrcAE),
+    .SrcB(SrcBE),
+    .Funct3(Funct3E),
+    .MulDivResult(MulDivResultE)
+);
+
+assign ALUResultE = MulDivE ? MulDivResultE : ALUOutE;
 assign PCTargetE = JalrE? {ALUResultE[31:1], 1'b0}:  PCE + ImmExtE; //from the diagram
 
 endmodule
