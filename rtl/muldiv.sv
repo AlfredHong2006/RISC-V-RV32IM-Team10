@@ -15,6 +15,21 @@ assign Result_SS = {{DATA_WIDTH{SrcA[DATA_WIDTH-1]}}, SrcA}*{{DATA_WIDTH{SrcB[DA
 assign Result_SU = {{DATA_WIDTH{SrcA[DATA_WIDTH-1]}}, SrcA} * {{DATA_WIDTH{1'b0}},SrcB};
 assign Result_UU = {{DATA_WIDTH{1'b0}},SrcA} * {{DATA_WIDTH{1'b0}},SrcB};
 
+logic DivByZero;
+logic SignedOverflow;
+logic [DATA_WIDTH-1:0] SafeSrcB;
+logic [DATA_WIDTH-1:0] QuotientSigned;
+logic [DATA_WIDTH-1:0] RemainderSigned;
+
+assign DivByZero = (SrcB == '0) ? 1'b1 : 1'b0;
+assign SignedOverflow = (SrcA == {1'b1, {(DATA_WIDTH-1){1'b0}}}) && (SrcB == {DATA_WIDTH{1'b1}}) ? 1'b1 : 1'b0;
+//signedovf: if SrcA = Most Neg, SrcB = -1 (smallest neg) -> Result is just unsigned SrcA
+
+//edge case checks
+assign SafeSrcB = (DivByZero || SignedOverflow) ? {{(DATA_WIDTH-1){1'b0}}, 1'b1}: SrcB; //pass B if safe
+assign QuotientSigned = $signed(SrcA) / $signed (SafeSrcB); //$signed casts as two's-compliment
+assign RemainderSigned = $signed(SrcA) % $signed(SafeSrcB);
+
 always_comb begin
 
     case (Funct3)
@@ -23,6 +38,34 @@ always_comb begin
     3'b010:MulDivResult = {Result_SU[DATA_WIDTH*2-1:DATA_WIDTH]}; //MULHSU
     3'b011: MulDivResult = {Result_UU[DATA_WIDTH*2-1:DATA_WIDTH]}; //MULHU
 
+    3'b100: begin //DIV
+        if (DivByZero)
+            MulDivResult = '1; //as per RISC-V
+        else if (SignedOverflow)
+            MulDivResult = SrcA;
+        else
+            MulDivResult = QuotientSigned;
+    end
+    3'b101: begin //DIVU
+        if (DivByZero)
+            MulDivResult = '1; //as per RISC-V
+        else
+            MulDivResult = SrcA/SrcB;
+    end
+    3'b110: begin //REMAINDER
+        if (DivByZero)
+            MulDivResult = SrcA; //as per RISC-V "Pass"
+        else if (SignedOverflow)
+            MulDivResult = '0;
+        else
+            MulDivResult = RemainderSigned;
+    end
+    3'b111:begin //REMU
+        if (DivByZero)
+            MulDivResult = SrcA;
+        else
+            MulDivResult = SrcA % SrcB;
+    end
     default: MulDivResult = '0; // Default: prevents latches
     endcase
 end
