@@ -1,5 +1,7 @@
 #include "base_testbench.h"
 
+// every logical block is separated by a line so it makes sense to me for readability
+
 Vdut *top;
 VerilatedVcdC *tfp;
 unsigned int ticks = 0;
@@ -279,6 +281,144 @@ TEST_F(CacheCtrlTestBench, SameSetDifferentTagMisses)
     EXPECT_EQ(top->MemStall, 1);
     EXPECT_EQ(top->L2Req, 1);
     EXPECT_EQ(top->L2A, 0x10800);
+}
+
+// a set holds two way - two addresses in the same set can both be cached and each returns its own word
+TEST_F(CacheCtrlTestBench, SameSetTwoWaysBothHit)
+{
+    reset();
+
+    top->Req = 1;
+    top->WE = 0;
+    top->A = 0x10000;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x12345678;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->A = 0x10800;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x22222222;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->L2Ready = 0;
+    top->L2RD = 0x11111111;
+
+    top->A = 0x10000;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 0);
+    EXPECT_EQ(top->RD, 0x12345678);
+
+    top->A = 0x10800;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 0);
+    EXPECT_EQ(top->RD, 0x22222222);
+}
+
+// with both ways full, a third address replaces the way that was used longest ago
+TEST_F(CacheCtrlTestBench, ThirdTagEvictsLeastRecentlyUsed)
+{
+    reset();
+
+    top->WE = 0;
+    top->Req = 1;
+    top->A = 0x10000;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x12345678;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->A = 0x10800;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x22222222;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->A = 0x11000;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x33333333;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->L2Ready = 0;
+    top->L2RD = 0x11111111;
+    top->A = 0x10800;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 0);
+    EXPECT_EQ(top->RD, 0x22222222);
+
+    top->A = 0x11000;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 0);
+    EXPECT_EQ(top->RD, 0x33333333);
+
+    top->A = 0x10000;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 1);
+}
+
+// a hit counts as a use: touching A makes B the least recently used that means that B is the one replaced
+TEST_F(CacheCtrlTestBench, HitUpdatesLeastRecentlyUsed)
+{
+    reset();
+
+    top->Req = 1;
+    top->WE = 0;
+    top->A = 0x10000;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x12345678;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->A = 0x10800;
+    top->L2Ready = 0;
+    top->eval();
+    top->L2RD = 0x22222222;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->A = 0x10000;
+    top->L2Ready = 0;
+    top->eval();
+    tick();
+
+    top->A = 0x11000;
+    top->eval();
+    top->L2RD = 0x33333333;
+    top->L2Ready = 1;
+    top->eval();
+    tick();
+
+    top->L2Ready = 0;
+    top->L2RD = 0x11111111;
+
+    top->A = 0x10000;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 0);
+    EXPECT_EQ(top->RD, 0x12345678);
+
+    top->A = 0x11000;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 0);
+    EXPECT_EQ(top->RD, 0x33333333);
+
+    top->A = 0x10800;
+    top->eval();
+    EXPECT_EQ(top->MemStall, 1);
 }
 
 // initialisatons
