@@ -10,6 +10,25 @@ unsigned int ticks = 0;
 class CacheCtrlTestBench : public BaseTestbench
 {
 protected:
+    std::unique_ptr<VerilatedContext> ctx;
+
+    // each test gets its own context, so Verilator 5 doesn't abort on the second test
+    void SetUp() override {
+        ctx = std::make_unique<VerilatedContext>();
+        top = std::make_unique<Vdut>(ctx.get());
+        tfp = std::make_unique<VerilatedVcdC>();
+        ctx->traceEverOn(true);
+        top->trace(tfp.get(), 99);
+        tfp->open("waveform.vcd");
+        initializeInputs();
+    }
+
+    void TearDown() override {
+        BaseTestbench::TearDown();
+        tfp.reset();   // free the model before its context
+        top.reset();
+    }
+    
     // replace parent function otherwise abstraction
     void initializeInputs() override {
         top->clk = 0;
@@ -368,7 +387,7 @@ TEST_F(CacheCtrlTestBench, ThirdTagEvictsLeastRecentlyUsed)
     EXPECT_EQ(top->MemStall, 1);
 }
 
-// a hit counts as a use: touching A makes B the least recently used that means that B is the one replaced
+// a hit counts as a use; touching A makes B the least recently used that means that B is the one replaced
 TEST_F(CacheCtrlTestBench, HitUpdatesLeastRecentlyUsed)
 {
     reset();
