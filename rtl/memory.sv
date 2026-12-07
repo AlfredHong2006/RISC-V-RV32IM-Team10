@@ -16,8 +16,9 @@ module memory #(
 
     output logic [DATA_WIDTH-1:0] ReadDataM,
     /*verilator lint_off UNUSED */
-    output logic MemStall
+    output logic MemStall,
     /*verilator lint_on UNUSED*/
+    output logic L2Miss
 );
 
 logic MemReqM; //if load or store, Req = 1
@@ -40,7 +41,7 @@ logic [DATA_WIDTH-1:0] L1toL2WD;
 logic [DATA_WIDTH-1:0] L2toL1RD;
 logic  L2toL1Ready;
 
-
+assign L2Miss = L2MemReady;
 
 assign MemReqM = MemWriteM | (ResultSrcM == 2'b01); //Load: 2'b01 or store
 
