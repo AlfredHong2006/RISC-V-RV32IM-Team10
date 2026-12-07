@@ -68,36 +68,42 @@ The counters are output ports of top, so the testbench reads them the same way a
 
 | Program | Cycles | Instructions | CPI | Flushes (×2 cycles) | Load-use stalls | Freeze cycles |
 |---|---|---|---|---|---|---|
-| 1_addi_bne | | | | | | |
-| 2_li_add | | | | | | |
-| 3_lbu_sb | | | | | | |
-| 4_jal_ret | | | | | | |
-| 5_pdf | | | | | | |
-| 6_muldiv | | | | | | |
-| 6_x0_reg | | | | | | |
-| 7_imm_edges | | | | | | |
-| 8_byte_mem | | | | | | |
-| 9_nested_call | | | | | | |
-| 10_lfsr | | | | | | |
-| f1 | | | | | | |
+| 1_addi_bne | 1277 | 767 | 1.66 | 254 | 0 | 0 |
+| 2_li_add | 8 | 6 | 1.33 | 1 | 0 | 0 |
+| 3_lbu_sb | 16 | 9 | 1.78 | 1 | 1 | 4 |
+| 4_jal_ret | 29 | 13 | 2.23 | 8 | 0 | 0 |
+| 5_pdf | 203160 | 124709 | 1.63 | 15879 | 30981 | 15712 |
+| 6_muldiv | 12 | 10 | 1.20 | 1 | 0 | 0 |
+| 6_x0_reg | 6 | 4 | 1.50 | 0 | 0 | 0 |
+| 7_imm_edges | 19 | 17 | 1.12 | 1 | 0 | 0 |
+| 8_byte_mem | 31 | 21 | 1.48 | 1 | 0 | 8 |
+| 9_nested_call | 33 | 17 | 1.94 | 8 | 0 | 0 |
+| 10_lfsr | 5279 | 3748 | 1.41 | 699 | 127 | 4 |
+| f1 | 3283 | 1651 | 1.99 | 815 | 0 | 0 |
 
 ### Branches and cache
 
-| Program | Branches | Taken | Taken rate | Mem accesses | Cache misses | Hit rate |
-|---|---|---|---|---|---|---|
-| 1_addi_bne | | | | | | |
-| 2_li_add | | | | | | |
-| 3_lbu_sb | | | | | | |
-| 4_jal_ret | | | | | | |
-| 5_pdf | | | | | | |
-| 6_muldiv | | | | | | |
-| 6_x0_reg | | | | | | |
-| 7_imm_edges | | | | | | |
-| 8_byte_mem | | | | | | |
-| 9_nested_call | | | | | | |
-| 10_lfsr | | | | | | |
-| f1 | | | | | | |
+| Program | Branches | Taken | Taken rate | Mem accesses | L1 misses | L1 hit rate | L2 misses | L2 hit rate |
+|---|---|---|---|---|---|---|---|---|
+| 1_addi_bne | 254 | 254 | 100% | 0 | 0 | n/a | 0 | n/a |
+| 2_li_add | 1 | 1 | 100% | 0 | 0 | n/a | 0 | n/a |
+| 3_lbu_sb | 1 | 1 | 100% | 4 | 1 | 75.0% | 1 | 0% |
+| 4_jal_ret | 8 | 8 | 100% | 0 | 0 | n/a | 0 | n/a |
+| 5_pdf | 15882 | 15879 | 99.98% | 46600 | 3935 | 91.6% | 3921 | 0.4% |
+| 6_muldiv | 1 | 1 | 100% | 0 | 0 | n/a | 0 | n/a |
+| 6_x0_reg | 0 | 0 | n/a | 0 | 0 | n/a | 0 | n/a |
+| 7_imm_edges | 2 | 1 | 50.0% | 0 | 0 | n/a | 0 | n/a |
+| 8_byte_mem | 1 | 1 | 100% | 9 | 2 | 77.8% | 2 | 0% |
+| 9_nested_call | 9 | 8 | 88.9% | 0 | 0 | n/a | 0 | n/a |
+| 10_lfsr | 952 | 699 | 73.4% | 762 | 1 | 99.9% | 1 | 0% |
+| f1 | 824 | 815 | 98.9% | 0 | 0 | n/a | 0 | n/a |
 
+### What the base results on the pipelined CPU show:
+Across the programs >70% of branches and jumps are taken (went through the execute stage and actually changed the PC). The current pipeline always fetches PC + 4, effectively predicting that the branch is not taken each time; this is hugely inefficient as we can see. Flushes cost 1630 out of 3283 cycles in F1, about half. The branch predictor is necessary.
+
+pdf runs at a CPI 1.63, out of 203160 cycles about 31.8k are lost because of flushes, 31k to load-use stalls and about 15.7k to cache freezes. So a branch predictor by itself could save only about 16% of the run time on pdf. The main way to reduce these losses is by reordering the program, not really by hardware.
+
+In the testing, L2 makes little difference to pdf, most misses in L1 also missed in L2. L2 would likely help if the program data set was bigger than 4KB (L1 cache) but less than 16KB (L2 cache).
 
 
 
