@@ -6,7 +6,7 @@ module top #(
 /* verilator lint_off UNUSED */
     input logic trigger, //used by the testbench
 /* verilator lint_on UNUSED */
-    output  logic [DATA_WIDTH-1:0] a0    
+    output  logic [DATA_WIDTH-1:0] a0,  
 
     // performance counters extension (read by testbnch)
     output logic [31:0] cycles,
