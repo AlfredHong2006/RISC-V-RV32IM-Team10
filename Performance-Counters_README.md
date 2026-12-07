@@ -44,6 +44,60 @@ cycles = instructions + 2(flushes) + stalls + freeze cycles + around 2 (pipeline
 The `branches` and `taken` signals are separate for the purposes of the predictor later, they will return the same value on the base CPU.
 
 ## Design:
+This system will run using a `perf_counts.sv` module separate from the rest of the CPU. It will read only existing signals from `top.sv` and doesn't drive anything in the CPU so can't change how any program runs (only uses outputs into a separate module).
+
+Each separate counter is a 32-bit register that resets to 0 and adds 1 every time it detects the desired event is true.
+
+**Counting during a freeze:**
+While the cache stalls, every pipeline register holds its value, so the same instruction stays in execute for several cycles. Without taking caution, one load that missed could count as several instructions and a branch as several flushes.
+
+To stop this, every event except `cycles` and `freeze_cycles` is ANDed with !freeze. A cache miss is counted on the rising edge of MemStall, so a miss counts once however long it takes - this however needs one extra flip-flop `MemStallPrev`.
+
+**Counting in execute:**
+Instructions are counted in the execute stage because that is where branches are resolved and where the hazard signals already exist. A bubble has all its control signals at 0 (pipe_de clears them on clr), and every real instruction sets at least one of RegWrite, MemWrite, Branch or Jump. So no extra valid bit has to be passed down the pipeline.
+
+**Reading the counters:**
+The counters are output ports of top, so the testbench reads them the same way as a0.
+
+## Testing
+1. Unit test (perf_counters_tb.cpp): drives events into the module by hand and checks the counts. For example, a 3-cycle MemStall gives 1 miss and 3 freeze cycles, and a flush during a freeze is not counted.
+2. Whole-CPU test (verify.cpp): every test program prints its counters, and the test checks that the equation above balances.
+3. Cross-check: the cycle and flush counts match the numbers measured before this extension (e.g. 1_addi_bne: 1277 cycles, 254 flushes).
+
+### Where the cycles go
+
+| Program | Cycles | Instructions | CPI | Flushes (×2 cycles) | Load-use stalls | Freeze cycles |
+|---|---|---|---|---|---|---|
+| 1_addi_bne | | | | | | |
+| 2_li_add | | | | | | |
+| 3_lbu_sb | | | | | | |
+| 4_jal_ret | | | | | | |
+| 5_pdf | | | | | | |
+| 6_muldiv | | | | | | |
+| 6_x0_reg | | | | | | |
+| 7_imm_edges | | | | | | |
+| 8_byte_mem | | | | | | |
+| 9_nested_call | | | | | | |
+| 10_lfsr | | | | | | |
+| f1 | | | | | | |
+
+### Branches and cache
+
+| Program | Branches | Taken | Taken rate | Mem accesses | Cache misses | Hit rate |
+|---|---|---|---|---|---|---|
+| 1_addi_bne | | | | | | |
+| 2_li_add | | | | | | |
+| 3_lbu_sb | | | | | | |
+| 4_jal_ret | | | | | | |
+| 5_pdf | | | | | | |
+| 6_muldiv | | | | | | |
+| 6_x0_reg | | | | | | |
+| 7_imm_edges | | | | | | |
+| 8_byte_mem | | | | | | |
+| 9_nested_call | | | | | | |
+| 10_lfsr | | | | | | |
+| f1 | | | | | | |
+
 
 
 
