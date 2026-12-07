@@ -8,7 +8,17 @@ module top #(
 /* verilator lint_on UNUSED */
     output  logic [DATA_WIDTH-1:0] a0    
 
-    
+    // performance counters extension (read by testbnch)
+    output logic [31:0] cycles,
+    output logic [31:0] instret,
+    output logic [31:0] flushes,
+    output logic [31:0] loaduse_stalls,
+    output logic [31:0] freeze_cycles,
+    output logic [31:0] branches,
+    output logic [31:0] taken,
+    output logic [31:0] mem_accesses,
+    output logic [31:0] cache_misses,
+    output logic [31:0] l2_misses
 
 );
 
@@ -88,6 +98,7 @@ module top #(
     logic RegWriteM;
     logic MemWriteM;
     logic MemStall;
+    logic L2Miss;
 
     //W
 
@@ -108,9 +119,6 @@ module top #(
     logic Stall;
     logic Flush;
     logic Freeze;
-
-
-
 
 fetch fetch(
     .clk(clk),
@@ -188,7 +196,8 @@ memory memory(
     .ReadDataM(ReadDataM),
     .rst(rst),
     .ResultSrcM(ResultSrcM),
-    .MemStall(MemStall)
+    .MemStall(MemStall),
+    .L2Miss(L2Miss)
 );
 
 writeback writeback(
@@ -299,7 +308,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
 
 );
 
-
+// hazard unit wiring
 hazard hazard(
     .Rs1D(Rs1D),
     .Rs2D(Rs2D),
@@ -318,6 +327,34 @@ hazard hazard(
     .Flush(Flush),
     .MemStall(MemStall),
     .Freeze(Freeze)
+);
+
+// performance counters wiring
+perf_counts perf_counts(
+    .clk(clk),
+    .rst(rst),
+    .RegWriteE(RegWriteE),
+    .MemWriteE(MemWriteE),
+    .BranchE(BranchE),
+    .JumpE(JumpE),
+    .PCSrcE(PCSrcE),
+    .Flush(Flush),
+    .Stall(Stall),
+    .Freeze(Freeze),
+    .MemWriteM(MemWriteM),
+    .ResultSrcM(ResultSrcM),
+    .MemStall(MemStall),
+    .L2Miss(L2Miss),
+    .cycles(cycles),
+    .instret(instret),
+    .flushes(flushes),
+    .loaduse_stalls(loaduse_stalls),
+    .freeze_cycles(freeze_cycles),
+    .branches(branches),
+    .taken(taken),
+    .mem_accesses(mem_accesses),
+    .cache_misses(cache_misses),
+    .l2_misses(l2_misses)
 );
 
 endmodule
