@@ -1,0 +1,94 @@
+%Warning-UNUSEDSIGNAL: /mnt/c/Users/Ojas0/Team10/rtl/muldiv.sv:11:26: Bits of signal are not used: 'Result_SU'[31:0]
+                                                                    : ... note: In instance 'top.execute.muldiv'
+   11 | logic [DATA_WIDTH*2-1:0] Result_SU;
+      |                          ^~~~~~~~~
+                       /mnt/c/Users/Ojas0/Team10/rtl/execute.sv:77:1: ... note: In file included from 'execute.sv'
+                       /mnt/c/Users/Ojas0/Team10/rtl/top.sv:169:1: ... note: In file included from 'top.sv'
+                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.032
+                       ... Use "/* verilator lint_off UNUSEDSIGNAL */" and lint_on around source to disable this message.
+%Warning-UNUSEDSIGNAL: /mnt/c/Users/Ojas0/Team10/rtl/muldiv.sv:12:26: Bits of signal are not used: 'Result_UU'[31:0]
+                                                                    : ... note: In instance 'top.execute.muldiv'
+   12 | logic [DATA_WIDTH*2-1:0] Result_UU;
+      |                          ^~~~~~~~~
+                       /mnt/c/Users/Ojas0/Team10/rtl/execute.sv:77:1: ... note: In file included from 'execute.sv'
+                       /mnt/c/Users/Ojas0/Team10/rtl/top.sv:169:1: ... note: In file included from 'top.sv'
+%Error: Exiting due to 2 warning(s)
+make: Entering directory '/mnt/c/Users/Ojas0/Team10/tb/obj_dir'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -Os  -c -o verify.o ../tests/verify.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated_vcd_c.o /usr/share/verilator/include/verilated_vcd_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vdut.cpp Vdut___024root__DepSet_h96d12fb6__0.cpp Vdut___024root__DepSet_h5056ad81__0.cpp Vdut__Trace__0.cpp Vdut__ConstPool_0.cpp Vdut___024root__Slow.cpp Vdut___024root__DepSet_h96d12fb6__0__Slow.cpp Vdut___024root__DepSet_h5056ad81__0__Slow.cpp Vdut__Syms.cpp Vdut__Trace__0__Slow.cpp Vdut__TraceDecls__0__Slow.cpp > Vdut__ALL.cpp
+echo "" > Vdut__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o Vdut__ALL.o Vdut__ALL.cpp
+g++    verify.o verilated.o verilated_vcd_c.o verilated_threads.o Vdut__ALL.a   -L/opt/local/lib -lgtest -lgtest_main -lpthread  -pthread -lpthread -latomic   -o Vdut
+rm Vdut__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/c/Users/Ojas0/Team10/tb/obj_dir'
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from CpuTestbench
+[ RUN      ] CpuTestbench.TestAddiBne
+Rom load
+1_addi_bne: cycles = 1277, instret = 767, flushes = 254, loaduse_stalls = 0, freeze_cycles = 0, branches = 254, taken = 254, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestAddiBne (386 ms)
+[ RUN      ] CpuTestbench.TestLiAdd
+Rom load
+2_li_add: cycles = 8, instret = 6, flushes = 1, loaduse_stalls = 0, freeze_cycles = 0, branches = 1, taken = 1, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestLiAdd (258 ms)
+[ RUN      ] CpuTestbench.TestLbuSb
+Rom load
+3_lbu_sb: cycles = 16, instret = 9, flushes = 1, loaduse_stalls = 1, freeze_cycles = 4, branches = 1, taken = 1, mem_accesses = 4, cache_misses = 1, l2_misses = 1
+[       OK ] CpuTestbench.TestLbuSb (292 ms)
+[ RUN      ] CpuTestbench.TestJalRet
+Rom load
+4_jal_ret: cycles = 29, instret = 13, flushes = 8, loaduse_stalls = 0, freeze_cycles = 0, branches = 8, taken = 8, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestJalRet (266 ms)
+[ RUN      ] CpuTestbench.TestPdf
+Rom load
+5_pdf: cycles = 203160, instret = 124709, flushes = 15879, loaduse_stalls = 30981, freeze_cycles = 15712, branches = 15882, taken = 15879, mem_accesses = 46600, cache_misses = 3935, l2_misses = 3921
+[       OK ] CpuTestbench.TestPdf (9632 ms)
+[ RUN      ] CpuTestbench.TestMulDiv
+asm/6_muldiv.s: Assembler messages:
+asm/6_muldiv.s: Warning: end of file in comment; newline inserted
+Rom load
+6_muldiv: cycles = 12, instret = 10, flushes = 1, loaduse_stalls = 0, freeze_cycles = 0, branches = 1, taken = 1, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestMulDiv (513 ms)
+[ RUN      ] CpuTestbench.TestX0Reg
+Rom load
+6_x0_reg: cycles = 6, instret = 4, flushes = 0, loaduse_stalls = 0, freeze_cycles = 0, branches = 0, taken = 0, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestX0Reg (531 ms)
+[ RUN      ] CpuTestbench.TestImmEdges
+Rom load
+7_imm_edges: cycles = 19, instret = 17, flushes = 1, loaduse_stalls = 0, freeze_cycles = 0, branches = 2, taken = 1, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestImmEdges (380 ms)
+[ RUN      ] CpuTestbench.TestByteMem
+Rom load
+8_byte_mem: cycles = 31, instret = 21, flushes = 1, loaduse_stalls = 0, freeze_cycles = 8, branches = 1, taken = 1, mem_accesses = 9, cache_misses = 2, l2_misses = 2
+[       OK ] CpuTestbench.TestByteMem (308 ms)
+[ RUN      ] CpuTestbench.TestNestedCall
+Rom load
+9_nested_call: cycles = 33, instret = 17, flushes = 8, loaduse_stalls = 0, freeze_cycles = 0, branches = 9, taken = 8, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+[       OK ] CpuTestbench.TestNestedCall (352 ms)
+[ RUN      ] CpuTestbench.TestLfsr
+Rom load
+10_lfsr: cycles = 5279, instret = 3748, flushes = 699, loaduse_stalls = 127, freeze_cycles = 4, branches = 952, taken = 699, mem_accesses = 762, cache_misses = 1, l2_misses = 1
+[       OK ] CpuTestbench.TestLfsr (546 ms)
+[ RUN      ] CpuTestbench.TestF1Lights
+Rom load
+cycle 1: a0 = 0
+cycle 413: a0 = 1
+cycle 823: a0 = 3
+cycle 1233: a0 = 7
+cycle 1643: a0 = 15
+cycle 2053: a0 = 31
+cycle 2463: a0 = 63
+cycle 2873: a0 = 127
+cycle 3283: a0 = 255
+f1: cycles = 3283, instret = 1651, flushes = 815, loaduse_stalls = 0, freeze_cycles = 0, branches = 824, taken = 815, mem_accesses = 0, cache_misses = 0, l2_misses = 0
+cycle 3764: a0 = 0
+[       OK ] CpuTestbench.TestF1Lights (446 ms)
+[----------] 12 tests from CpuTestbench (13917 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (13920 ms total)
+[  PASSED  ] 12 tests.
