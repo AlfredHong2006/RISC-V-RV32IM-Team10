@@ -54,7 +54,7 @@ While the cache stalls, every pipeline register holds its value, so the same ins
 To stop this, every event except `cycles` and `freeze_cycles` is ANDed with !freeze. A cache miss is counted on the rising edge of MemStall, so a miss counts once however long it takes - this however needs one extra flip-flop `MemStallPrev`.
 
 **Counting in execute:**
-Instructions are counted in the execute stage because that is where branches are resolved and where the hazard signals already exist. A bubble has all its control signals at 0 (pipe_de clears them on clr), and every real instruction sets at least one of RegWrite, MemWrite, Branch or Jump. So no extra valid bit has to be passed down the pipeline.
+Instructions are counted in the execute stage because that is where branches are resolved and where the hazard signals already exist. When all its control signals at 0 ;(pipe_de clears them on clr)every real instruction sets at least one of RegWrite, MemWrite, Branch or Jump. So no extra valid bit has to be passed down the pipeline.
 
 **Reading the counters:**
 The counters are output ports of top, so the testbench reads them the same way as a0.
