@@ -188,7 +188,7 @@ TEST_F(PerfCountsTestBench, LoadUseStall)
     top->Stall = 0;
     tick();
 
-    EXPECT_EQ(top->load_use_stalls, 1);
+    EXPECT_EQ(top->loaduse_stalls, 1);
 }
 
 // memory
