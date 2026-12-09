@@ -12,6 +12,7 @@ module pipe_em #(
     input logic [1:0]            ResultSrcE,
     input logic                  MemWriteE,
     input logic                  RegWriteE,
+    input logic [3:0]            Funct3E,
 
     output logic [DATA_WIDTH-1:0] ALUResultM,
     output logic [DATA_WIDTH-1:0] WriteDataM,
@@ -20,6 +21,7 @@ module pipe_em #(
     output logic [1:0]            ResultSrcM,
     output logic                  MemWriteM,
     output logic                  RegWriteM
+    output logic [3:0]            Funct3M
     
 );
 
@@ -33,6 +35,7 @@ always_ff@(posedge clk) begin
         ResultSrcM <= '0;
         MemWriteM <= '0;
         RegWriteM <= '0;
+        Funct3M <= '0;
     // holds current state when en = 0 (frozen during cache stall)
     end else if (en) begin
         ALUResultM <= ALUResultE;
@@ -42,6 +45,7 @@ always_ff@(posedge clk) begin
         ResultSrcM <= ResultSrcE;
         MemWriteM <= MemWriteE;
         RegWriteM <= RegWriteE;
+        Funct3M <= Funct3E;
     end
 end
 endmodule
