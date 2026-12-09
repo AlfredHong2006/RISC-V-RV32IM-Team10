@@ -13,6 +13,7 @@ module memory #(
     /*verilator lint_on UNUSED*/
     input logic rst,
     input logic [1:0] ResultSrcM, //for if the instruction a load
+    input logic [2:0] Funct3M, //for load/store byte or word
 
     output logic [DATA_WIDTH-1:0] ReadDataM,
     /*verilator lint_off UNUSED */
@@ -44,30 +45,53 @@ logic  L2toL1Ready;
 
 assign MemReqM = MemWriteM | (ResultSrcM == 2'b01); //Load: 2'b01 or store
 
-//store byte
+// load instructions
 always_comb begin
+    case (Funct3M)
+        3'b000: //lb
+            case(ALUResultM[1:0])
+                2'b00: ReadDataM = {{24{Word[7]}}, Word[7:0]};
+                2'b01: ReadDataM = {{24{Word[15]}}, Word[15:8]};
+                2'b10: ReadDataM = {{24{Word[23]}}, Word[23:16]};
+                2'b11: ReadDataM = {{24{Word[31]}}, Word[31:24]};
+            endcase
 
-    case(ALUResultM[1:0])
+        3'b001: //lh
+        3'b010: //lw
+            ReadDataM = Word;
 
-    2'b00:  StoredWord = {Word[31:8], WriteDataM[7:0]};
-    2'b01: StoredWord = {Word[31:16], WriteDataM[7:0], Word[7:0]};
-    2'b10:StoredWord = {Word[31:24], WriteDataM[7:0], Word[15:0]};
-    2'b11: StoredWord= {WriteDataM[7:0], Word[23:0]};
+        3'b100: //lbu
+            case(ALUResultM[1:0])
+                2'b00: ReadDataM = {24'b0, Word[7:0]};
+                2'b01: ReadDataM = {24'b0, Word[15:8]};
+                2'b10: ReadDataM = {24'b0, Word[23:16]};
+                2'b11: ReadDataM = {24'b0, Word[31:24]};
+            endcase
+                
+        3'b101: //lhu
+        
+        default: ReadDataM = 32'b0;
     endcase
-
 end
 
-//load byte unsinged
-
+//store instructions
 always_comb begin
-    case(ALUResultM[1:0])
-    2'b00:  ReadDataM = {24'b0, Word[7:0]};
-    2'b01: ReadDataM = {24'b0, Word[15:8]};
-    2'b10:ReadDataM = {24'b0, Word[23:16]};
-    2'b11:ReadDataM = {24'b0, Word[31:24]};
+    case (Funct3M[1:0])
+        2'b00: //sb
+            case (ALUResultM[1:0])
+                2'b00: StoredWord = {Word[31:8], WriteDataM[7:0]};
+                2'b01: StoredWord = {Word[31:16], WriteDataM[7:0], Word[7:0]};
+                2'b10: StoredWord = {Word[31:24], WriteDataM[7:0], Word[15:0]};
+                2'b11: StoredWord= {WriteDataM[7:0], Word[23:0]};
+            endcase
+
+        2'b01: //sh
+
+        2'b10: //sw
+            StoredWord = WriteDataM;
+        default: StoredWord = 32'b0;
     endcase
 end
-
 
 //Memory.sv-> L1 -> L2 -> Main
 main_memory #(

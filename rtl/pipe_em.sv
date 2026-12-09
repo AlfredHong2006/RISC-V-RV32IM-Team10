@@ -12,7 +12,7 @@ module pipe_em #(
     input logic [1:0]            ResultSrcE,
     input logic                  MemWriteE,
     input logic                  RegWriteE,
-    input logic [3:0]            Funct3E,
+    input logic [2:0]            Funct3E,
 
     output logic [DATA_WIDTH-1:0] ALUResultM,
     output logic [DATA_WIDTH-1:0] WriteDataM,
@@ -21,7 +21,7 @@ module pipe_em #(
     output logic [1:0]            ResultSrcM,
     output logic                  MemWriteM,
     output logic                  RegWriteM
-    output logic [3:0]            Funct3M
+    output logic [2:0]            Funct3M
     
 );
 
