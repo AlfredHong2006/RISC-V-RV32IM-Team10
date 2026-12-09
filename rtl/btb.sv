@@ -3,7 +3,7 @@ module btb #(
 )(
     input  logic clk,
     input  logic rst,
-/* verilator lint_on UNUSED */ // PC[1:0] are always 00
+/* verilator lint_off UNUSED */ // PC[1:0] is always 00
     input  logic [31:0] PCF, // PC being fetched
     input  logic [31:0] PCE, // PC of the branch in Execute
 /* verilator lint_on UNUSED */
@@ -50,7 +50,7 @@ always_ff @(posedge clk) begin
 
     else if(UpdEnE) begin
         if(UpdHitE) begin
-            if(TakenE && (ctr_mem[IdxE] != 2'b11)) ctr_mem[IdxE] <= ctr_mem[Idxe] + 2'b01;
+            if(TakenE && (ctr_mem[IdxE] != 2'b11)) ctr_mem[IdxE] <= ctr_mem[index] + 2'b01;
             if(!TakenE && (ctr_mem[IdxE] != 2'b00)) ctr_mem[IdxE] <= ctr_mem[IdxE] + 2'b11;
             if(TakenE) begin
                 target_mem[IdxE] <= TargetE;
