@@ -50,7 +50,7 @@ always_ff @(posedge clk) begin
 
     else if(UpdEnE) begin
         if(UpdHitE) begin
-            if(TakenE && (ctr_mem[IdxE] != 2'b11)) ctr_mem[IdxE] <= ctr_mem[index] + 2'b01;
+            if(TakenE && (ctr_mem[IdxE] != 2'b11)) ctr_mem[IdxE] <= ctr_mem[IdxE] + 2'b01;
             if(!TakenE && (ctr_mem[IdxE] != 2'b00)) ctr_mem[IdxE] <= ctr_mem[IdxE] + 2'b11;
             if(TakenE) begin
                 target_mem[IdxE] <= TargetE;
