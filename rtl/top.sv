@@ -83,6 +83,7 @@ module top #(
     logic[DATA_WIDTH-1:0] ReadDataM;
 
     logic [4:0]RdM;
+    logic [2:0] Funct3M;
     logic [1:0] ResultSrcM;
 
     logic RegWriteM;
@@ -188,6 +189,7 @@ memory memory(
     .ReadDataM(ReadDataM),
     .rst(rst),
     .ResultSrcM(ResultSrcM),
+    .Funct3M(Funct3M),
     .MemStall(MemStall)
 );
 
@@ -210,12 +212,14 @@ pipe_em pipe_em(
     .MemWriteE(MemWriteE),
     .RegWriteE(RegWriteE),
     .ALUResultM(ALUResultM),
+    .Funct3E(Funct3E),
     .WriteDataM(WriteDataM),
     .PCPlus4M(PCPlus4M),
     .RdM(RdM),
     .ResultSrcM(ResultSrcM),
     .MemWriteM(MemWriteM),
     .RegWriteM(RegWriteM),
+    .Funct3M(Funct3M),
     .en(!Freeze)
 );
 

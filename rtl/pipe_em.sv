@@ -20,7 +20,7 @@ module pipe_em #(
     output logic [4:0]            RdM,
     output logic [1:0]            ResultSrcM,
     output logic                  MemWriteM,
-    output logic                  RegWriteM
+    output logic                  RegWriteM,
     output logic [2:0]            Funct3M
     
 );
