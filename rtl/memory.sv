@@ -57,6 +57,11 @@ always_comb begin
             endcase
 
         3'b001: //lh
+            case (ALUResultM[1])
+                1'b0: ReadDataM = {{16{Word[15]}}, Word[15:0]};
+                1'b1: ReadDataM = {{16{Word[31]}}, Word[31:16]};
+            endcase
+
         3'b010: //lw
             ReadDataM = Word;
 
@@ -69,7 +74,11 @@ always_comb begin
             endcase
                 
         3'b101: //lhu
-        
+            case (ALUResultM[1])
+                1'b0: ReadDataM = {16'b0, Word[15:0]};
+                1'b1: ReadDataM = {16'b0, Word[31:16]};
+            endcase
+
         default: ReadDataM = 32'b0;
     endcase
 end
@@ -86,6 +95,10 @@ always_comb begin
             endcase
 
         2'b01: //sh
+            case (ALUResultM[1])
+                1'b0: StoredWord = {Word[31:16], WriteDataM[15:0]};
+                1'b1: StoredWord = {WriteDataM[15:0], Word[15:0]};
+            endcase
 
         2'b10: //sw
             StoredWord = WriteDataM;
