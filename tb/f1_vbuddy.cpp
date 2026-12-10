@@ -17,6 +17,7 @@ void tick(Vdut& top)
     top.eval();
     top.clk = 0;
     top.eval();
+    usleep(1000);
 }
 
 } // namespace
@@ -50,11 +51,9 @@ int main(int argc, char** argv)
 
         const auto pattern = static_cast<std::uint32_t>(top.a0);
         if (pattern != previous) {
-            vbdHex(2, static_cast<int>((pattern >> 4) & 0xF));
-            vbdHex(1, static_cast<int>(pattern & 0xF));
+            vbdBar(static_cast<int>(pattern & 0xFF));
             vbdCycle(static_cast<int>(cycle & 0x7FFFFFFF));
             previous = pattern;
-            usleep(100000);
         }
 
         if (vbdGetkey() == 'q') {
