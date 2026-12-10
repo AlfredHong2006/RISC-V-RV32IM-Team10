@@ -276,7 +276,7 @@ pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
 
     .PCD(PCD),
     .PCPlus4D(PCPlus4D),
-    .InstrD(InstrD)
+    .InstrD(InstrD),
 
     .PredTakenF(PredTakenF),
     .PredTargetF(PredTargetF),
