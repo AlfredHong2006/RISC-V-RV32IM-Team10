@@ -12,7 +12,7 @@ module hazard (
     input logic       RegWriteM, 
     input logic       RegWriteW,
     input logic [1:0] ResultSrcE,              // instruction in execute is a load?
-    input logic       PCSrcE,                  // instruction is a branch?
+    input logic       PCSrcE, // fed mispredictE from the branch predictor; flushes only when the guess was wrong
     input logic MemStall,
 
     output logic [1:0] ForwardAE,
