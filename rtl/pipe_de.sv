@@ -101,6 +101,11 @@ always_ff @(posedge clk) begin
             ALUControlE     <= '0;
             Funct3E         <= '0;
             MulDivE         <= 1'b0;
+
+            PredTakenE <= 1'b0;
+            PredTargetE <= '0;
+            RasSpE <= '0;
+
         end else begin
             PCE             <= PCD;
             PCPlus4E        <= PCPlus4D;

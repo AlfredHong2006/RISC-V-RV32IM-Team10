@@ -9,7 +9,6 @@ module fetch#(
     input logic [DATA_WIDTH-1:0] PCCorrectE,
     input logic PredTakenF,
     input logic [DATA_WIDTH-1:0] PredTargetF,
-    input logic [DATA_WIDTH-1:0] PCTargetE,
     
     output logic [DATA_WIDTH-1:0]PCF,
     output logic [DATA_WIDTH-1:0]PCPlus4F,

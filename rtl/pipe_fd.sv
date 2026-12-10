@@ -12,7 +12,7 @@ module pipe_fd #(
     input logic [DATA_WIDTH-1:0] InstrF,
     input logic PredTakenF,
     input logic [DATA_WIDTH-1:0] PredTargetF,
-    input logic [1:0] RasSpF;
+    input logic [1:0] RasSpF,
 
     // outputs to decode stage
     output logic [DATA_WIDTH-1:0]  PCD,
