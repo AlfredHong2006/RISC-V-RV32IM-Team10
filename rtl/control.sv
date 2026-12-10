@@ -15,7 +15,8 @@ input logic [DATA_WIDTH-1:0] instr,
     output logic MemWrite,
     output logic Branch,            
     output logic Jump,              //jal & jalr
-    output logic Jalr               //1 = jalr: jump to RS1 + imm
+    output logic Jalr,               //1 = jalr: jump to RS1 + imm
+    output logic MulDiv
     
 );
 
@@ -36,6 +37,7 @@ always_comb begin
     Branch =        0;
     Jump =          0;
     Jalr =          0;
+    MulDiv =        0;
 
     case(op)
     7'b0010011: begin                   //I-type
@@ -72,7 +74,11 @@ always_comb begin
     end
 
     7'b0110011 :begin                   // R-type 
-    if(funct3 == 3'b000 && instr[30] == 1'b0)begin //add: rd = rs1+rs2
+    if (instr[31:25] == 7'b0000001) begin //funct7: Multiply,Divide,REM
+        MulDiv =        1;
+        RegWrite=       1;
+    end
+    else if(funct3 == 3'b000 && instr[30] == 1'b0)begin //add: rd = rs1+rs2
         RegWrite =      1;
     end
     end
