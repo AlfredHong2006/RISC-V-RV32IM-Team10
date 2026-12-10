@@ -120,12 +120,29 @@ module top #(
     logic Flush;
     logic Freeze;
 
+    // branch predictor unit
+    logic PredTakenF;
+    logic PredTakenD;
+    logic PredTakenE;
+    logic [DATA_WIDTH-1:0] PredTargetF;
+    logic [DATA_WIDTH-1:0] PredTargetD;
+    logic [DATA_WIDTH-1:0] PredTargetE;
+    logic [1:0] RasSpF;
+    logic [1:0] RasSpD;
+    logic [1:0] RasSpE;
+    logic MispredictE;
+    logic [DATA_WIDTH-1:0] PCCorrectE;
+
 fetch fetch(
     .clk(clk),
     .rst(rst),
     .Stall(Stall | Freeze),
-    .PCSrcE((PCSrcE)),
-    .PCTargetE(PCTargetE),
+
+    .MispredictE(MispredictE),
+    .PCCorrectE(PCCorrectE),
+    .PredTakenF(PredTakenF),
+    .PredTargetF(PredTargetF),
+
     .PCF(PCF),
     .PCPlus4F(PCPlus4F),
     .InstrF(InstrF)
@@ -259,7 +276,14 @@ pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
 
     .PCD(PCD),
     .PCPlus4D(PCPlus4D),
-    .InstrD(InstrD)
+    .InstrD(InstrD),
+
+    .PredTakenD(PredTakenD),
+    .PredTargetD(PredTargetD),
+    .RasSpD(RasSpD),
+    .PredTakenE(PredTakenE),
+    .PredTargetE(PredTargetE),
+    .RasSpE(RasSpE)
 );
 
 pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
@@ -304,7 +328,14 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUSrcE(ALUSrcE),
     .ALUControlE(ALUControlE),
     .Funct3E(Funct3E),
-    .MulDivE(MulDivE)
+    .MulDivE(MulDivE),
+
+    .PredTakenD(PredTakenD),
+    .PredTargetD(PredTargetD),
+    .RasSpD(RasSpD),
+    .PredTakenE(PredTakenE),
+    .PredTargetE(PredTargetE),
+    .RasSpE(RasSpE)
 
 );
 
@@ -320,7 +351,7 @@ hazard hazard(
     .RegWriteM(RegWriteM),
     .RegWriteW(RegWriteW),
     .ResultSrcE(ResultSrcE),
-    .PCSrcE(PCSrcE),
+    .PCSrcE(MispredictE),
     .ForwardAE(ForwardAE),
     .ForwardBE(ForwardBE),
     .Stall(Stall),
@@ -333,6 +364,7 @@ hazard hazard(
 perf_counts perf_counts(
     .clk(clk),
     .rst(rst),
+
     .RegWriteE(RegWriteE),
     .MemWriteE(MemWriteE),
     .BranchE(BranchE),
@@ -341,10 +373,12 @@ perf_counts perf_counts(
     .Flush(Flush),
     .Stall(Stall),
     .Freeze(Freeze),
+
     .MemWriteM(MemWriteM),
     .ResultSrcM(ResultSrcM),
     .MemStall(MemStall),
     .L2Miss(L2Miss),
+
     .cycles(cycles),
     .instret(instret),
     .flushes(flushes),
@@ -352,9 +386,41 @@ perf_counts perf_counts(
     .freeze_cycles(freeze_cycles),
     .branches(branches),
     .taken(taken),
+    
     .mem_accesses(mem_accesses),
     .cache_misses(cache_misses),
     .l2_misses(l2_misses)
+);
+
+// branch predictor wiring
+branch_predictor branch_predictor(
+    .clk(clk),
+    .rst(rst),
+
+    // fetch
+    .PCF(PCF),
+    .PCPlus4F(PCPlus4F),
+    .Stall(Stall),
+    .Freeze(Freeze),
+    .PredTakenF(PredTakenF),
+    .PredTargetF(PredTargetF),
+    .RasSpF(RasSpF),
+
+    // execute
+    .PCE(PCE),
+    .PCPlus4E(PCPlus4E),
+    .PCTargetE(PCTargetE),
+    .PCSrcE(PCSrcE),
+    .BranchE(BranchE),
+    .JumpE(JumpE),
+    .JalrE(JalrE),
+    .RdE(RdE),
+    .Rs1E(Rs1E),
+    .PredTakenE(PredTakenE),
+    .PredTargetE(PredTargetE),
+    .RasSpE(RasSpE),
+    .MispredictE(MispredictE),
+    .PCCorrectE(PCCorrectE)
 );
 
 endmodule
