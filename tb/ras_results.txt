@@ -1,0 +1,36 @@
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.022 MB sources in 2 modules, into 0.043 MB in 10 C++ files needing 0.000 MB
+- Verilator: Walltime 0.370 s (elab=0.000, cvt=0.078, bld=0.000); cpu 0.062 s on 1 threads; alloced 7.945 MB
+make: Entering directory '/mnt/c/Users/Ojas0/Team10/tb/obj_dir'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -Os  -c -o ras_tb.o ../tests/ras_tb.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated_vcd_c.o /usr/share/verilator/include/verilated_vcd_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vdut.cpp Vdut___024root__DepSet_h96d12fb6__0.cpp Vdut___024root__DepSet_h5056ad81__0.cpp Vdut__Trace__0.cpp Vdut___024root__Slow.cpp Vdut___024root__DepSet_h96d12fb6__0__Slow.cpp Vdut___024root__DepSet_h5056ad81__0__Slow.cpp Vdut__Syms.cpp Vdut__Trace__0__Slow.cpp Vdut__TraceDecls__0__Slow.cpp > Vdut__ALL.cpp
+echo "" > Vdut__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -I/opt/local/include   -c -o Vdut__ALL.o Vdut__ALL.cpp
+g++    ras_tb.o verilated.o verilated_vcd_c.o verilated_threads.o Vdut__ALL.a   -L/opt/local/lib -lgtest -lgtest_main -lpthread  -pthread -lpthread -latomic   -o Vdut
+rm Vdut__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/c/Users/Ojas0/Team10/tb/obj_dir'
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from RasTestBench
+[ RUN      ] RasTestBench.ResetSp
+[       OK ] RasTestBench.ResetSp (12 ms)
+[ RUN      ] RasTestBench.PushThenTop
+[       OK ] RasTestBench.PushThenTop (33 ms)
+[ RUN      ] RasTestBench.NestedLifo
+[       OK ] RasTestBench.NestedLifo (20 ms)
+[ RUN      ] RasTestBench.OverflowWraps
+[       OK ] RasTestBench.OverflowWraps (37 ms)
+[ RUN      ] RasTestBench.RestoreUndoesWrongPath
+[       OK ] RasTestBench.RestoreUndoesWrongPath (32 ms)
+[ RUN      ] RasTestBench.RestoreRedoesCall
+[       OK ] RasTestBench.RestoreRedoesCall (42 ms)
+[ RUN      ] RasTestBench.RestoreRedoesReturn
+[       OK ] RasTestBench.RestoreRedoesReturn (26 ms)
+[----------] 7 tests from RasTestBench (205 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (207 ms total)
+[  PASSED  ] 7 tests.
