@@ -276,14 +276,14 @@ pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
 
     .PCD(PCD),
     .PCPlus4D(PCPlus4D),
-    .InstrD(InstrD),
+    .InstrD(InstrD)
 
+    .PredTakenF(PredTakenF),
+    .PredTargetF(PredTargetF),
+    .RasSpF(RasSpF),
     .PredTakenD(PredTakenD),
     .PredTargetD(PredTargetD),
-    .RasSpD(RasSpD),
-    .PredTakenE(PredTakenE),
-    .PredTargetE(PredTargetE),
-    .RasSpE(RasSpE)
+    .RasSpD(RasSpD)
 );
 
 pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
