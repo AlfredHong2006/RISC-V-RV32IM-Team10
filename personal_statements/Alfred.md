@@ -2,51 +2,60 @@
 
 ## Table of Contents
 
-- [Alfred Hong: Individual Contributions and Reflection](#alfred-hong-individual-contributions-and-reflection)
-  - [Table of Contents](#table-of-contents)
-  - [1. Introduction](#1-introduction)
-  - [2. Phase 1: Lab 4 \& Single-Cycle Processor](#2-phase-1-lab-4--single-cycle-processor)
-    - [2.0 Summary of Contributions](#20-summary-of-contributions)
-    - [2.0.1 Lab 4](#201-lab-4)
-    - [2.1 Control Unit](#21-control-unit)
-    - [2.2 Sign Extension](#22-sign-extension)
-    - [2.3 Program Counter and PCNext](#23-program-counter-and-pcnext)
-    - [2.4 Instruction Memory](#24-instruction-memory)
-    - [2.5 Single-Cycle Datapath Integration](#25-single-cycle-datapath-integration)
-    - [2.6 Verification and Debugging](#26-verification-and-debugging)
-    - [2.7 Learning Points:](#27-learning-points)
-  - [3. Pipelined Processor](#3-pipelined-processor)
-    - [3.0 Summary of Contributions](#30-summary-of-contributions)
-    - [3.1 Architecture and Interface Specification](#31-architecture-and-interface-specification)
-    - [3.2 Pipelined Control Unit](#32-pipelined-control-unit)
-      - [LUI Redesign](#lui-redesign)
-    - [3.3 Fetch Stage](#33-fetch-stage)
-    - [3.4 Execute Stage](#34-execute-stage)
-    - [3.5 Memory and Writeback Stages](#35-memory-and-writeback-stages)
-    - [3.6 Top-Level Integration](#36-top-level-integration)
-    - [3.7 Hazard Integration and Verification](#37-hazard-integration-and-verification)
-      - [Execute Stage Unit Testing](#execute-stage-unit-testing)
-      - [Hazard Unit Integration](#hazard-unit-integration)
-      - [Register-File Timing and System Verification](#register-file-timing-and-system-verification)
-  - [4. Cache Hierarchy](#4-cache-hierarchy)
-    - [4.0 Summary of Contributions](#40-summary-of-contributions)
-    - [4.1 Architectural Decisions and Trade-offs](#41-architectural-decisions-and-trade-offs)
-    - [4.2 L2 Cache](#42-l2-cache)
-    - [4.3 Main Memory and Latency Modelling](#43-main-memory-and-latency-modelling)
-    - [4.4 Memory Stage Redesign](#44-memory-stage-redesign)
-    - [4.5 Pipeline Freeze and Integration](#45-pipeline-freeze-and-integration)
-    - [4.6 Verification](#46-verification)
-  - [5. Extensions](#5-extensions)
-    - [5.0 Summary of Contributions](#50-summary-of-contributions)
-    - [5.1 RV32M Arithmetic Unit](#51-rv32m-arithmetic-unit)
-    - [5.2 Pipeline Integration](#52-pipeline-integration)
-    - [5.3 Debugging and Verification](#53-debugging-and-verification)
-  - [6. Project Management and Technical Leadership](#6-project-management-and-technical-leadership)
-    - [6.1 Project Organisation](#61-project-organisation)
-    - [6.2 Technical Leadership](#62-technical-leadership)
-    - [6.3 Workload Distribution](#63-workload-distribution)
-  - [7. Personal Reflection](#7-personal-reflection)
-  - [8. Future Improvements](#8-future-improvements)
+- [1. Introduction](#1-introduction)
+- [2. Phase 1: Lab 4 & Single-Cycle Processor](#2-phase-1-lab-4--single-cycle-processor)
+  - [2.0 Summary of Contributions](#20-summary-of-contributions)
+  - [2.0.1 Lab 4](#201-lab-4)
+  - [2.1 Control Unit](#21-control-unit)
+  - [2.2 Sign Extension](#22-sign-extension)
+  - [2.3 Program Counter and PCNext](#23-program-counter-and-pcnext)
+  - [2.4 Instruction Memory](#24-instruction-memory)
+  - [2.5 Single-Cycle Datapath Integration](#25-single-cycle-datapath-integration)
+  - [2.6 Verification and Debugging](#26-verification-and-debugging)
+  - [2.7 Learning Points:](#27-learning-points)
+- [3. Pipelined Processor](#3-pipelined-processor)
+  - [3.0 Summary of Contributions](#30-summary-of-contributions)
+  - [3.1 Architecture and Interface Specification](#31-architecture-and-interface-specification)
+  - [3.2 Pipelined Control Unit](#32-pipelined-control-unit)
+    - [LUI Redesign](#lui-redesign)
+  - [3.3 Fetch Stage](#33-fetch-stage)
+  - [3.4 Execute Stage](#34-execute-stage)
+  - [3.5 Memory and Writeback Stages](#35-memory-and-writeback-stages)
+  - [3.6 Top-Level Integration](#36-top-level-integration)
+  - [3.7 Hazard Integration and Verification](#37-hazard-integration-and-verification)
+    - [Execute Stage Unit Testing](#execute-stage-unit-testing)
+    - [Hazard Unit Integration](#hazard-unit-integration)
+    - [Register-File Timing and System Verification](#register-file-timing-and-system-verification)
+- [4. Cache Hierarchy](#4-cache-hierarchy)
+  - [4.0 Summary of Contributions](#40-summary-of-contributions)
+  - [4.1 Architectural Decisions and Trade-offs](#41-architectural-decisions-and-trade-offs)
+  - [4.2 L2 Cache](#42-l2-cache)
+  - [4.3 Main Memory and Latency Modelling](#43-main-memory-and-latency-modelling)
+  - [4.4 Memory Stage Redesign](#44-memory-stage-redesign)
+  - [4.5 Pipeline Freeze and Integration](#45-pipeline-freeze-and-integration)
+  - [4.6 Verification](#46-verification)
+- [5. Extensions](#5-extensions)
+  - [5.0 Summary of Contributions](#50-summary-of-contributions)
+  - [5.1 RV32M Arithmetic Unit](#51-rv32m-arithmetic-unit)
+  - [5.2 Pipeline Integration](#52-pipeline-integration)
+  - [5.3 Debugging and Verification](#53-debugging-and-verification)
+- [6. Extension 2: AMAT Experiment](#6-extension-2-amat-experiment)
+  - [6.1 Motivation](#61-motivation)
+  - [6.2 Implementation](#62-implementation)
+  - [6.3 Theoretical Model](#63-theoretical-model)
+  - [6.4 Experimental Design](#64-experimental-design)
+    - [Workloads](#workloads)
+    - [Expected Freeze Cycles](#expected-freeze-cycles)
+  - [6.5 Experimental Results](#65-experimental-results)
+  - [6.6 Evaluation](#66-evaluation)
+  - [6.7 Relevant Files](#67-relevant-files)
+- [7. Project Management and Technical Leadership](#7-project-management-and-technical-leadership)
+  - [7.1 Project Organisation](#71-project-organisation)
+  - [7.2 Technical Leadership](#72-technical-leadership)
+  - [7.3 Workload Distribution](#73-workload-distribution)
+- [8. Personal Reflection](#8-personal-reflection)
+- [9. Future Improvements](#9-future-improvements)
+
 ## 1. Introduction
 
 As Team10's team lead, I was responsible for project coordination, processor architecture and system integration. My technical contributions spanned all four development phases: the single-cycle processor, pipelined processor, cache hierarchy and RV32M extension.
@@ -863,9 +872,149 @@ Following integration, all 12 CPU tests passed, including `TestMulDiv`, the five
 ```
 
 
-## 6. Project Management and Technical Leadership
 
-### 6.1 Project Organisation
+
+
+
+## 6. Extension 2: AMAT Experiment
+
+### 6.1 Motivation
+
+Previous tests established the functional correctness of the cache hierarchy, but did not directly quantify memory-access latency.
+
+Using performance counters from Ojas, we implemented three workloads to investigate both conflict misses and temporal locality, and their effects on AMAT (Average Memory Access Time).
+
+### 6.2 Implementation
+
+Three assembly programs were created, each performing a series of nine `LBU` instructions, with memory addresses chosen to generate different cache behaviours whilst keeping the number of memory accesses constant.
+
+After the ninth load, `a0` is set to 1 to indicate completion. The testbench runs each program and compares the measured counter values against the expected values.
+
+| Counter | What it measures |
+|---|---|
+| `mem_accesses` | Completed memory accesses |
+| `cache_misses` | L1 misses |
+| `l2_misses` | Misses in both caches |
+| `freeze_cycles` | Cycles spent waiting for memory |
+
+AMAT is calculated using the following formula:
+
+$$
+AMAT = 1 + \frac{N_{freeze}}{N_{accesses}}
+$$
+
+```cpp
+return 1.0 + static_cast<double>(top->freeze_cycles)
+           / top->mem_accesses;
+```
+
+### 6.3 Theoretical Model
+
+| Access outcome | Additional cycles | Total cycles |
+|---|---:|---:|
+| L1 hit | 0 | 1 |
+| L1 miss, L2 hit | 2 | 3 |
+| L1 and L2 miss | 4 | 5 |
+
+*The latencies are non-cumulative, as an L2 miss does not incur the two-cycle delay associated with an L2 hit before accessing main memory. Instead, the request is forwarded to main memory, incurring a four-cycle delay.*
+
+### 6.4 Experimental Design
+
+| Property | L1 | L2 |
+|---|---:|---:|
+| Capacity | 4 KB | 16 KB |
+| Associativity | 2-way | 2-way |
+| Block size | 4 bytes | 4 bytes |
+| Number of sets | 512 | 2048 |
+
+$$
+\text{Set Index} = \left\lfloor\frac{Address}{4}\right\rfloor \bmod N_{sets}
+$$
+
+Each block contains four bytes, thus the set mapping repeats every:
+
+- L1: 512 × 4 = 2048 bytes (`0x800`)
+- L2: 2048 × 4 = 8192 bytes (`0x2000`)
+
+As `0x2000` is four times `0x800`, the L2 set index repeats every fourth increment of the L1 mapping interval.
+
+| Address | L1 set | L2 set |
+|---|---:|---:|
+| `0x10000` | 0 | 0 |
+| `0x10800` | 0 | 512 |
+| `0x11000` | 0 | 1024 |
+| `0x11800` | 0 | 1536 |
+| `0x12000` | 0 | 0 |
+
+Using this, we can deliberately generate conflict misses in either L1 or both caches by changing the memory addresses.
+
+#### Workloads
+
+| Workload | Addresses | Pattern |
+|---|---|---|
+| Temporal locality | `0x10000` | AAAAAAAAA |
+| L1 conflict | `0x10000`, `0x10800`, `0x11000` | ABCABCABC |
+| L1 and L2 conflict | `0x10000`, `0x12000`, `0x14000` | ABCABCABC |
+
+*Temporal locality: One compulsory miss in both caches, followed by eight L1 hits.*
+
+*L1 conflict: Three words compete for two ways in the same L1 set, causing continuous L1 misses. However, the addresses map to different L2 sets, allowing all three words to remain in L2.*
+
+*L1 and L2 conflict: The addresses map to the same set in both caches. As there are only two ways in each set, neither cache can retain all three words, causing continuous misses.*
+
+#### Expected Freeze Cycles
+
+**Temporal locality:** One main-memory access and eight L1 hits.
+
+1 × 4 = 4 freeze cycles.
+
+**L1 conflict:** Three main-memory accesses and six L2 hits.
+
+3 × 4 + 6 × 2 = 24 freeze cycles.
+
+**L1 and L2 conflict:** All nine accesses miss both caches.
+
+9 × 4 = 36 freeze cycles.
+
+### 6.5 Experimental Results
+
+| Measurement | Temporal locality | L1 conflict | L1 and L2 conflict |
+|---|---:|---:|---:|
+| Memory accesses | 9 | 9 | 9 |
+| L1 hits | 8 | 0 | 0 |
+| L1 misses | 1 | 9 | 9 |
+| L2 hits | 0 | 6 | 0 |
+| L2 misses | 1 | 3 | 9 |
+| Freeze cycles | 4 | 24 | 36 |
+| Predicted AMAT | 1.444 | 3.667 | 5.000 |
+| Measured AMAT | 1.444 | 3.667 | 5.000 |
+| Test result | PASS | PASS | PASS |
+
+![Predicted vs Measured AMAT](images/AMAT_Results.png)
+
+![Cache Access Distribution](images/AMAT_Cache_Distribution.png)
+
+### 6.6 Evaluation
+
+All three tests passed, with the AMAT/Performance counter values matching our predictions.
+
+Temporal locality resulted in a 71.1% reduction in comparison with continuous misses in both caches.
+
+Despite both conflict workloads having a 100% L1 miss rate, the six L2 hits reduced AMAT by 26.7%, which is demonstrative of the benefit of the L2 cache.
+
+### 6.7 Relevant Files
+
+- [Full AMAT Experiment](https://github.com/AlfredHong2006/Team10/blob/Extensions-AMAT-Experiment/AMAT_README.md)
+- [Temporal locality](https://github.com/AlfredHong2006/Team10/blob/Extensions-AMAT-Experiment/tb/asm/amat_temporal.s)
+- [L1 conflict](https://github.com/AlfredHong2006/Team10/blob/Extensions-AMAT-Experiment/tb/asm/amat_l1_conflict.s)
+- [L1 and L2 conflict](https://github.com/AlfredHong2006/Team10/blob/Extensions-AMAT-Experiment/tb/asm/amat_l2_conflict.s)
+- [AMAT Testbench](https://github.com/AlfredHong2006/Team10/blob/Extensions-AMAT-Experiment/tb/tests/top-amat_tb.cpp)
+- [Simulation Results](https://github.com/AlfredHong2006/Team10/blob/Extensions-AMAT-Experiment/tb/amat_results.txt)
+
+
+## 7. Project Management and Technical Leadership
+
+### 7.1 Project Organisation
 
 I established the GitHub repository, directory structure, coding conventions and development workflow.
 
@@ -883,7 +1032,7 @@ Development was divided into four main phases: Single-cycle, Pipeline, Cache and
 | Documentation          | Maintaining design specifications and contribution records           |
 
 
-### 6.2 Technical Leadership
+### 7.2 Technical Leadership
 
 After the interface inconsistencies I encountered during Phase 1, I established more detailed specifications prior to implementation in the subsequent phases.
 
@@ -894,7 +1043,7 @@ In Phase 3, I established the cache architecture, along with standardising the m
 My changes were primarily aimed at allowing independently developed modules to be integrated with fewer architectural changes, whilst allowing each person to work on a separate issue.
 
 
-### 6.3 Workload Distribution
+### 7.3 Workload Distribution
 
 Although tasks were initially distributed evenly, development dependencies and varying rates of progress within our team left some implementation work outstanding. In order to meet our deadlines, I took on additional responsibilities.
 
@@ -903,7 +1052,7 @@ Whilst progress was maintained in this way, a substantial proportion of the impl
 Looking back, I should have monitored dependencies and addressed workload imbalances earlier, rather than continuously absorbing additional responsibilities.
 
 
-## 7. Personal Reflection
+## 8. Personal Reflection
 
 Initially, I approached modules individually, but developed a much stronger understanding of the processor as a complete system. Whilst undertaking the LUI redesign, I noticed how architectural decisions in an earlier phase could introduce complications down the line. Throughout this project, I developed a greater awareness of dependencies and interactions between modules.
 
@@ -912,7 +1061,7 @@ Some recurring mistakes I made included implicit-net errors and incorrect Boolea
 I had initially set our internal deadlines quite tight as I wanted to explore extensions such as FPGA implementation and out-of-order execution, but I had underestimated how long integration would take and the challenges of working in a group. In future, I would delegate tasks more carefully, taking into account each team member's availability and willingness to take on additional responsibilities, rather than waiting until tasks fell behind schedule.
 
 My approach to verification also improved during the course of the project. Instead of plainly checking outputs, I began to design tests to distinguish between correct and incorrect implementations. I also learnt the importance of isolating variables when debugging, especially during the cache integration.
-## 8. Future Improvements
+## 9. Future Improvements
 
 If we had more time, I would have liked to implement our processor on an FPGA and investigate its hardware resource usage and maximum clock frequency, as well as experiment with out-of-order execution, which is used in many modern CPUs.
 
