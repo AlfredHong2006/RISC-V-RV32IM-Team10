@@ -15,11 +15,11 @@ The following tables summarise each team member's contributions throughout the p
 
 | Task | Alfred | Ojas | Pravallika | Ridhima |
 | :--- | :---: | :---: | :---: | :---: |
-| Control unit | +++ | + | | + |
+| Control unit | +++ | ++ | | + |
 | Sign extension | +++ | + | | |
 | Program counter | +++ | | | |
 | Instruction memory | +++ | + | | |
-| ALU | + | | +++ | |
+| ALU | + | + | +++ | |
 | Register file | | | +++ | |
 | Data memory | | + | +++ | |
 | Lab 4 integration | ++ | + | + | +++ |
@@ -38,9 +38,9 @@ The following tables summarise each team member's contributions throughout the p
 | Execute stage | +++ | | | |
 | Memory stage | +++ | | | |
 | Writeback stage | +++ | | | |
-| FD and DE registers | | | | +++ |
+| FD and DE registers | | + | | +++ |
 | EM and MW registers | | | +++ | |
-| ALU and LUI forwarding | ++ | | +++ | |
+| ALU and LUI forwarding | ++ | ++ | +++ | |
 | Register-file timing | ++ | | +++ | |
 | Hazard unit | ++ | +++ | | |
 | Top-level integration | +++ | | | |
@@ -69,9 +69,17 @@ The following tables summarise each team member's contributions throughout the p
 | :--- | :---: | :---: | :---: | :---: |
 | RV32M arithmetic unit | +++ | | | |
 | RV32M pipeline integration | +++ | | | |
-| Performance counters* | | +++ | | |
-| Branch prediction* | | +++ | | |
+| Performance counters | | +++ | | |
+| Performance counters module | | +++ | | |
+| Performance counter integration | | +++ | | |
+| CPU performance measurement across all test programs | | +++ | | |
+| Branch target buffer with 2-bit saturating counters | | +++ | | |
+| Return-address stack with mispredict recovery | | +++ | | |
+| Branch predictor unit | | +++ | | |
+| Branch predictor pipeline integration | | +++ | | |
+| Branch predictor performance evaluation | | +++ | | |
 | Additional memory instructions* | | | +++ | |
+| RV32I branch instructions | | +++ | | |
 
 *Work developed on separate extension branches. Final integration and verification status must be confirmed separately.*
 
@@ -100,7 +108,7 @@ The following tables summarise each team member's contributions throughout the p
 
 | Task | Alfred | Ojas | Pravallika | Ridhima |
 | :--- | :---: | :---: | :---: | :---: |
-| Repository setup and management | +++ | + | | |
+| Repository setup and management | +++ | ++ | | |
 | Task allocation and milestones | +++ | ++ | | |
 | Technical specifications | +++ | ++ | | |
 | Code review and PR integration | +++ | | | |
