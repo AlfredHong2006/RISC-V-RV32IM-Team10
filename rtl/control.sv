@@ -110,4 +110,72 @@ always_comb begin
 
         endcase
     end
+
+    7'b0010011: begin
+        case (funct3)
+            3'b111: begin //andi
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 2; // AND operation
+            end
+            3'b110: begin //ori
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 3; // OR operation
+            end
+            3'b100: begin //xori
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 4; // XOR operation
+            end
+            3'b010: begin //slti
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 5; // SLT operation
+            end
+            3'b011: begin //sltiu
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 6; // SLTU operation
+            end
+            default:; 
+        endcase
+    end
+
+    7'b0110011: begin
+        case (funct3)
+            3'b111: begin //and
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 2; // AND operation
+            end
+            3'b110: begin //or
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 3; // OR operation
+            end
+            3'b100: begin //xor
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 4; // XOR operation
+            end
+            3'b010: begin //slt
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 5; // SLT operation
+            end
+            3'b011: begin //sltu
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 6; // SLTU operation
+            end
+            default:; 
+        endcase
+    end
+    
 endmodule
