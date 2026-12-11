@@ -20,7 +20,7 @@ always_comb begin
     endcase
 
     case (ALUControl) //what to compute
-        3'b000: ALUResult = SrcA + SrcB;                              //addi
+        3'b000: ALUResult = SrcA + SrcB;                              // add, addi
         3'b001: ALUResult = SrcA - SrcB;                              //bne comparison
         3'b010: ALUResult = SrcA & SrcB;                              // and, andi
         3'b011: ALUResult = SrcA | SrcB;                              // or, ori

@@ -40,14 +40,7 @@ always_comb begin
     MulDiv =        0;
 
     case(op)
-    7'b0010011: begin                   //I-type
-        if (funct3 == 3'b000) begin     //addi: rd = RS1+Imm
-        RegWrite =      1;      
-        ALUSrc   =      1;    
-        ImmSrc   =      0;              //I 
-        ALUControl  =   0;     
-        end
-    end
+
     7'b1100011: begin                   //B-type
         if (funct3 == 3'b001) begin     // bne: if rs1 != rs2 - >pc = pc + imm
         ImmSrc   =      2;              //B
@@ -98,11 +91,14 @@ always_comb begin
     end
         default:;                       //otherwise, take default values
 
-        endcase
-    end
-
     7'b0010011: begin
         case (funct3)
+            3'b000: begin     //addi: rd = RS1+Imm
+                RegWrite =      1;      
+                ALUSrc   =      1;    
+                ImmSrc   =      0;              //I 
+                ALUControl  =   0;     
+            end
             3'b111: begin //andi
                 RegWrite = 1;
                 ALUSrc = 1;
@@ -181,5 +177,7 @@ always_comb begin
             default:; 
         endcase
     end
-    
+    endcase
+
+end
 endmodule
