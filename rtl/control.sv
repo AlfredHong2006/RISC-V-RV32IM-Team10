@@ -76,7 +76,8 @@ always_comb begin
     end
 
     7'b0000011 :begin                   //I-type
-    if (funct3 == 3'b100)begin          //lbu: rd = mem(rs1+imm)
+    if (funct3 == 3'b000 || funct3 == 3'b001 || funct3 == 3'b010 
+        || funct3 == 3'b100 || funct3 == 3'b101)begin          //lbu: rd = mem(rs1+imm) or lw
         RegWrite =      1;
         ALUSrc=         1;
         ResultSrc=      1;
@@ -84,7 +85,7 @@ always_comb begin
     end
 
     7'b0100011 :begin                   //S-type
-    if (funct3 == 3'b000)begin          //sb: rs2 -> rs1+imm
+    if (funct3 == 3'b000 || funct3 == 3'b001 || funct3 == 3'b010)begin          //sb: rs2 -> rs1+imm or sw
         ALUSrc=         1;
         ImmSrc=         1;
         MemWrite=       1;
