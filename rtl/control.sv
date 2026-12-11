@@ -16,8 +16,8 @@ input logic [DATA_WIDTH-1:0] instr,
     output logic Branch,            
     output logic Jump,              //jal & jalr
     output logic Jalr,               //1 = jalr: jump to RS1 + imm
-    output logic MulDiv
-    
+    output logic MulDiv,
+    output logic ALUSrcPC            // 1 = PC, 0 = RS1
 );
 
 logic [6:0] op;
@@ -38,6 +38,7 @@ always_comb begin
     Jump =          0;
     Jalr =          0;
     MulDiv =        0;
+    ALUSrcPC =      0;
 
     case(op)
 

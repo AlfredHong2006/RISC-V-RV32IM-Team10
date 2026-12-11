@@ -45,6 +45,7 @@ module top #(
     logic JalrD;
     logic ALUSrcD;
     logic MulDivD;
+    logic ALUSrcPCD;
 
     //E
 
@@ -74,6 +75,7 @@ module top #(
     logic ALUSrcE;
     logic PCSrcE;
     logic MulDivE;
+    logic ALUSrcPCE;
 
     //M
 
@@ -151,8 +153,8 @@ decode_stage decode_stage(
     .rd_out(RdD),
     .funct3_out(Funct3D),
     .a0(a0),
-    .muldiv_out(MulDivD)
-
+    .muldiv_out(MulDivD),
+    .alu_src_pc_out(ALUSrcPCD)
 
 );
 
@@ -175,8 +177,8 @@ execute execute(
     .WriteDataE(WriteDataE),
     .PCTargetE(PCTargetE),
     .PCSrcE(PCSrcE),
-    .MulDivE(MulDivE)
-
+    .MulDivE(MulDivE),
+    .ALUSrcPCE(ALUSrcPCE)
 
 );
 
