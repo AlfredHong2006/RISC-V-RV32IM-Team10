@@ -829,9 +829,9 @@ assign LessThanSigned = (SrcA[31] != SrcB[31]) ? SrcA[31] : (SrcA < SrcB);
 ---
 
 ## 12. Reflection
+Working in a team of four on one codebase taught me as much as the hardware. Agreeing on port names, setting up a branch workflow so we didn't overwrite each other, and merging into shared files like `top.sv` were problems I had to solve alongside the RTL.
+
 Before this project, I was unaware of timelines and was inexperienced when it came to working in teams, but this experience taught me how to work in a team with strict, tight deadlines. 
 
 The branch predictor was the part I enjoyed most. It went beyond the course material (the return address stack is not covered in lectures), and seeing PDF's flushes drop from 15,879 to 14 was the clearest proof that a design decision worked. It also connects to what I want to do next: low-latency hardware and FPGA design, where knowing exactly where every cycle goes matters.
-
-Working in a team of four on one codebase taught me as much as the hardware. Agreeing on port names, setting up a branch workflow so we didn't overwrite each other, and merging into shared files like `top.sv` were problems I had to solve alongside the RTL.
 
