@@ -3,7 +3,7 @@
 | **Name** | **CID** | **Individual Statement** |
 |---|---|---|
 | Alfred Hong | 02689889 | [Alfred's Statement](personal_statements/Alfred.md) |
-| Ojas | TBC | [Ojas's Statement](personal_statements/Ojas.md) |
+| Ojas | 02679839 | [Ojas's Statement](personal_statements/Ojas.md) |
 | Pravallika Chittapragada | TBC | [Pravallika's Statement](personal_statements/Pravallika.md) |
 | Ridhima Cheepala | TBC | [Ridhima's Statement](personal_statements/Ridhima.md) |
 
@@ -105,8 +105,6 @@ The following tables summarise each team member's contributions throughout the p
 | Signed and unsigned branch comparison in ALU | | +++ | | |
 | Branch instruction assembly test and CPU test | | +++ | | |
 
-*Work developed on separate extension branches. Final integration and verification status must be confirmed separately.*
-
 ### Testing and Verification
 
 | Task | Alfred | Ojas | Pravallika | Ridhima |
@@ -144,6 +142,7 @@ The following tables summarise each team member's contributions throughout the p
 | Technical specifications | +++ | ++ | | |
 | Code review and PR integration | +++ | | | |
 | Development coordination | +++ | ++ | | |
+| Final integration | +++ | +++ | | |
 
 The contribution indicators describe involvement in individual
 tasks and are not numerical measures of overall workload.
