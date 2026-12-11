@@ -2,7 +2,7 @@
 
 | **Name** | **CID** | **Individual Statement** |
 |---|---|---|
-| Alfred Hong | TBC | [Alfred's Statement](personal_statements/Alfred.md) |
+| Alfred Hong | 02689889 | [Alfred's Statement](personal_statements/Alfred.md) |
 | Ojas | TBC | [Ojas's Statement](personal_statements/Ojas.md) |
 | Pravallika Chittapragada | TBC | [Pravallika's Statement](personal_statements/Pravallika.md) |
 | Ridhima Cheepala | TBC | [Ridhima's Statement](personal_statements/Ridhima.md) |
