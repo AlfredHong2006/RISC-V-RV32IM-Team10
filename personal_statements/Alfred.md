@@ -168,13 +168,386 @@ These issues could have been avoided through stricter interface checks, reviewin
 Processor correctness depends as much on module interfaces and control signals as on individual computational modules.
 
 ## 3. Pipelined Processor
+
+### 3.0 Summary of Contributions
+
+| Contribution | Files | Commits |
+|--------------|-------|---------|
+| Pipeline architecture and interface specification | `docs/pipeline-inferface.md` | [`21cb8aa`](https://github.com/AlfredHong2006/Team10/commit/21cb8aa) |[`21cb8aa`](https://github.com/AlfredHong2006/Team10/commit/21cb8aa) |
+| Pipelined Control Unit | `rtl/control.sv` | [`6b4b0ee`](https://github.com/AlfredHong2006/Team10/commit/6b4b0ee) |
+| Fetch stage and PC stall enable | `rtl/fetch.sv`, `rtl/pc.sv` | [`8bb3a28`](https://github.com/AlfredHong2006/Team10/commit/8bb3a28) |
+| Execute stage and forwarding multiplexers | `rtl/execute.sv` | [`5888beb`](https://github.com/AlfredHong2006/Team10/commit/5888beb), [`f0e03f4`](https://github.com/AlfredHong2006/Team10/commit/f0e03f4) |
+| ALU modifications and LUI forwarding (collaborative) | `rtl/alu.sv`, `rtl/control.sv` | [`6e78ace`](https://github.com/AlfredHong2006/Team10/commit/6e78ace), [`6b4b0ee`](https://github.com/AlfredHong2006/Team10/commit/6b4b0ee) |
+| Memory and Writeback stages | `rtl/memory.sv`, `rtl/writeback.sv`, `rtl/datamem.sv` | [`e01e917`](https://github.com/AlfredHong2006/Team10/commit/e01e917) |
+| Decode stage interface corrections | `rtl/decode_stage.sv` | [`990c93a`](https://github.com/AlfredHong2006/Team10/commit/990c93a) |
+| Top-level pipeline integration | `rtl/top.sv`, `rtl/pipe_*.sv` | [`e5eca33`](https://github.com/AlfredHong2006/Team10/commit/e5eca33), [`042c0fd`](https://github.com/AlfredHong2006/Team10/commit/042c0fd), [`f1c8f4c`](https://github.com/AlfredHong2006/Team10/commit/f1c8f4c), [`9d86e5c`](https://github.com/AlfredHong2006/Team10/commit/9d86e5c) |
+| Execute stage unit testbench (15 tests) | `tb/tests/execute_tb.cpp` | [`f0e03f4`](https://github.com/AlfredHong2006/Team10/commit/f0e03f4) |
+| Register-file timing debugging and integration | `rtl/regfile.sv` | [`ded51ec`](https://github.com/AlfredHong2006/Team10/commit/ded51ec) (Pravi's implementation: 3.7) |
+| Hazard unit integration and system verification (5/5 pass) | `rtl/top.sv` | [`8c74c2a`](https://github.com/AlfredHong2006/Team10/commit/8c74c2a) |
+
 ### 3.1 Architecture and Interface Specification
-### 3.2 Control Unit
+
+During Phase 1, inconsistencies between module interfaces caused significant integration difficulties. Therefore, the architecture and interface specification were established before implementation.
+
+The processor was separated into five stage modules, connected by four pipeline registers, with an independent Hazard Unit.
+
+`Fetch -> FD -> Decode -> DE -> Execute -> EM -> Memory -> MW -> Writeback`
+
+This enabled parallel development, clear module ownership, isolated unit testing and easier integration of subsequent extensions. `top.sv` was therefore primarily used to interconnect modules.
+
+Port names, signal widths, control encodings and pipeline register contents were standardised, following H&H's stage suffix conventions (F/D/E/M/W).
+
+The lecture architecture was adapted rather than directly reproduced:
+
+| H&H Architecture | Proposed Architecture |
+|------------------|-----------------------|
+| `StallF`         | `Stall`               |
+| `StallD`         | `Stall`               |
+| `FlushD`         | `Flush`               |
+| `FlushE`         | `Flush \| Stall`      |
+
+The functionality of four conventional hazard signals was retained using two outputs, with the additional logic implemented in `top.sv`. The Decode-to-Execute register must be cleared during both a load-use stall and a control-flow flush.
+
+Falling-edge register-file writes were specified to allow Decode to access values written back within the same clock cycle, before the next rising edge, resolving dependencies where the consumer is three instructions behind the producer: e.g. addi x1, addi x2, addi x3, add x4.
+
+
+
+
+### 3.2 Pipelined Control Unit
+
+The single-cycle Control Unit was adapted for the separation of Decode and Execute. `Zero` and `PCSrc` were removed, as branch evaluation and PC redirection now occur in Execute.
+
+
+Three control signals were introduced:
+
+| Signal   | Function                             |
+|----------|--------------------------------------|
+| `Branch` | Indicates a conditional branch       |
+| `Jump`   | Indicates an unconditional jump      |
+| `Jalr`   | Selects a register-based jump target |
+
+```systemverilog
+    7'b1100111: begin                   //I-type: jalr: PC=rs1+imm, rd = PC+4
+        ResultSrc =     2;              //PC+4
+        RegWrite =      1;
+        ALUSrc =        1;
+        ImmSrc =        0;              //I
+        ALUControl =    0;              //add: PC = rs1 + imm
+        Jump =          1;
+        Jalr =          1;
+    end
+```
+
+*Separating `Jump` and `Jalr` distinguishes whether PC redirection occurs from how the target address is calculated. `ResultSrc = 2` ensures the return address (PC+4), rather than the jump target, is written to `rd`.*
+
+#### LUI Redesign
+
+In Phase 1, LUI routed `ImmExt` directly to the writeback multiplexer using `ResultSrc = 11`, bypassing the ALU. However, if a dependent ADDI instruction is in Execute whilst LUI is in Memory, the existing forwarding path would provide `ALUResultM` rather than the immediate.
+
+Two options were considered:
+
+1. Introduce an additional forwarding multiplexer in Memory and propagate `ImmExt` through the subsequent pipeline registers.
+2. Pass `ImmExt` through the ALU by introducing an additional ALU operation.
+
+Option 2 was chosen, avoiding an additional multiplexer and the propagation of `ImmExt` through the E/M and M/W registers.
+
+```systemverilog
+    7'b0110111:begin                    //U - type: lui
+    RegWrite =          1;
+    ImmSrc =            4;
+    ResultSrc =         0;
+    ALUSrc =            1;
+    ALUControl =        7;
+    end
+```
+![Single-cycle LUI](images/Pipeline_SingleCycle.jpeg)
+![Pipelined LUI](images/Pipeline_LUI.jpeg)
+
+*LUI now produces its result through `ALUResultE`, allowing forwarding from Memory through the existing forwarding path.*
+
 ### 3.3 Fetch Stage
+
+The key difference from the single-cycle implementation is that PC redirection now originates from the Execute stage.
+
+```systemverilog
+assign PCPlus4F = PCF + 4; //Adder
+assign PCNextF = PCSrcE ? PCTargetE: PCPlus4F; //Mux before insmem
+```
+
+*`PCNextF` selects either the next sequential instruction address or the target address calculated in Execute.*
+
+The Program Counter now contains an enable input, allowing it to retain its current value during a stall.
+
+```systemverilog
+always_ff @(posedge clk) begin
+
+    if (rst) PC <= 32'hBFC00000;
+    else if (en) PC <= PCNext;
+end
+```
+
+```systemverilog
+pc pc(
+    .clk(clk),
+    .rst(rst),
+    .en(!Stall), //update the PC
+    .PCNext(PCNextF),
+    .PC(PCF)
+);
+```
+
+*The enable input is connected to the inverse of `Stall`.*
+
+During a load-use hazard, the PC and F/D register retain their current values whilst a bubble is inserted into Execute and the D/E register is cleared to prevent the dependent instruction from advancing prematurely. This allows the load instruction to advance through the pipeline before the dependent instruction proceeds.
+
+Separating the PC register from its combinational next-address logic in Phase 1 meant that only a minor modification to `pc.sv` was required to accommodate stalling.
+
+
 ### 3.4 Execute Stage
+
+The Execute stage contains two forwarding multiplexers, an ALU source multiplexer, the ALU, branch resolution logic and jump target selection.
+
+Following the lecture architecture, two forwarding multiplexers were implemented using the following encodings:
+
+| ForwardAE / ForwardBE | Source                                  |
+|-----------------------|-----------------------------------------|
+| `00`                  | Register-file operand (`RD1E` / `RD2E`) |
+| `01`                  | Writeback (`ResultW`)                   |
+| `10`                  | Memory (`ALUResultM`)                   |
+
+**Forwarding MUX A**
+
+```systemverilog
+always_comb begin //Forward MuxA
+    SrcAE =  0;
+
+    case (ForwardAE)
+    2'b00: SrcAE = RD1E;
+    2'b01: SrcAE = ResultW;
+    2'b10: SrcAE = ALUResultM; 
+    default:;
+    endcase
+end
+```
+
+*Supplies the first ALU operand.*
+
+**Forwarding MUX B**
+
+```systemverilog
+always_comb begin //Forward MuxB
+    WriteDataE =  0;
+
+    case (ForwardBE)
+    2'b00: WriteDataE = RD2E;
+    2'b01: WriteDataE = ResultW;
+    2'b10: WriteDataE = ALUResultM; 
+    default:;
+    endcase
+
+end
+
+assign SrcBE = ALUSrcE? ImmExtE: WriteDataE; //Mux after MuxB
+```
+
+![Execute-stage datapath](images/Pipeline_Execute.jpeg)
+
+*Execute-stage datapath adapted from the H&H lecture architecture. Red annotations highlight the additional JALR target selection and relevant datapath connections.*
+
+Store instructions such as `sb` calculate the memory address using `rs1 + ImmExt`, whilst the value written to memory originates from `rs2`.
+
+For example:
+
+```assembly
+addi x1, x0, 2
+sb   x1, 0(x3)
+```
+
+*ADDI sets x1 to 2, and SB stores this value at the memory address held in x3. Without forwarding, SB reads the old value of x1 as ADDI has not yet reached Writeback.*
+
+Placing the forwarding multiplexer before the `ALUSrcE` multiplexer means `WriteDataE` receives the forwarded value (2), whilst `SrcBE` selects the immediate (0) for address calculation. This accommodates forwarding for both arithmetic and store instructions.
+
+**Branch Resolution and Jump Target Selection**
+
+```systemverilog
+assign PCSrcE = JumpE | (BranchE & CondE);
+
+assign PCTargetE = JalrE? {ALUResultE[31:1], 1'b0}:  PCE + ImmExtE; //from the diagram
+```
+
+*Separating PC redirection from target selection allows conditional branches and unconditional jumps to share the same one-bit `PCSrcE` signal, whilst `JalrE` independently selects the target calculation.*
+
+| Instruction | Redirect condition         | Target                          |
+|-------------|----------------------------|---------------------------------|
+| `bne`       | Branch condition satisfied | `PCE + ImmExtE`                 |
+| `jal`       | Always                     | `PCE + ImmExtE`                 |
+| `jalr`      | Always                     | `ALUResultE` with bit 0 cleared |
+
+For JALR, the existing ALU is reused to calculate `rs1 + ImmExtE`, avoiding an additional adder. Bit 0 is cleared in accordance with the RISC-V specification.
+
+**ALU Modifications**
+
+The `Zero` output was replaced with `Cond`, indicating whether the branch condition is satisfied rather than whether the operands are equal.
+
+Pravallika implemented the initial ALU modifications, which were subsequently corrected to separate branch-condition evaluation (`Funct3`) from arithmetic operations (`ALUControl`).
+
+```systemverilog
+    case (Funct3) //comparison for branch taken
+        3'b000: Cond = (SrcA == SrcB);
+        3'b001: Cond = (SrcA != SrcB);
+        default :;
+    endcase
+
+    case (ALUControl) //what to compute
+        3'b000: ALUResult = SrcA + SrcB; //addi
+        3'b001: ALUResult = SrcA - SrcB; //bne comparison
+        3'b111: ALUResult = SrcB; //pass srcb
+        default: ;
+    endcase
+```
+
+*This separates the arithmetic operation from the branch comparison, allowing additional branch conditions to be introduced without modifying the `PCSrcE` logic.*
+
+
 ### 3.5 Memory and Writeback Stages
+
+**Memory Stage**
+
+The Memory stage wraps Pravallika's `datamem` module. Although simple, maintaining a separate stage isolates memory implementation from the rest of the datapath, facilitating subsequent cache integration.
+
+```systemverilog
+datamem datamem (
+    .clk (clk),
+    .WE(MemWriteM),
+    .word(1'b0),
+    .A(ALUResultM),
+    .WD(WriteDataM),
+    .RD(ReadDataM)
+);
+```
+
+*Memory addresses are calculated by the Execute-stage ALU, whilst `WriteDataM` carries the potentially forwarded store data. The `word` input is set to 0 as only byte-access instructions (`lbu` and `sb`) are required at this stage.*
+
+**Writeback Stage**
+
+```systemverilog
+always_comb begin
+    ResultW = ALUResultW;
+
+    case(ResultSrcW)
+    2'b00: ResultW = ALUResultW;
+    2'b01: ResultW = ReadDataW;
+    2'b10: ResultW = PCPlus4W;
+    default:;
+    endcase
+end
+```
+
+*`ResultW` is supplied to both the register file in Decode and the forwarding multiplexers in Execute, allowing the final selected result to be forwarded regardless of its source.*
+
+
+
+
+
+
 ### 3.6 Top-Level Integration
+
+All inter-stage signals were explicitly declared and grouped by stage before module instantiation, avoiding the implicit one-bit net issues encountered during Phase 1.
+
+Signals not required by a stage, such as `PCPlus4E`, `RdE` and `RegWriteE`, were connected directly between pipeline registers rather than unnecessarily passing through the stage module.
+
+I also corrected several interface inconsistencies during integration, including:
+- Register-file port names and the missing `a0` output in Ridhima's Decode stage.
+- Unused signal warnings in `datamem.sv`.
+- Incorrect connections between `PCD` and `PCDout`.
+
+The forwarding, stall and flush signals were initially tied to zero, allowing the datapath wiring to be completed before hazard integration.
+
 ### 3.7 Hazard Integration and Verification
+
+#### Execute Stage Unit Testing
+
+Before integration, I wrote 15 unit tests using GoogleTest to independently verify each component of the Execute stage.
+
+Each input was initialised to zero before every test, with only the inputs relevant to the particular test being modified.
+
+| Component tested                      | Number of tests |
+|---------------------------------------|----------------:|
+| Forwarding MUX A                      |               3 |
+| Forwarding MUX B                      |               3 |
+| Register/immediate selection          |               2 |
+| PC-relative and JALR target selection |               2 |
+| ALU subtraction                       |               1 |
+| LUI pass-through                      |               1 |
+| Unconditional jump                    |               1 |
+| BNE (taken and not taken)             |               2 |
+| **Total**                             |          **15** |
+
+For the forwarding multiplexers, each of the three input selections was tested individually. `0x11111111` was used to detect potential signal-width truncation, following the implicit one-bit net issues encountered during Phase 1.
+
+**JALR Target Selection**
+
+```cpp
+TEST_F(ExecuteTestbench, Target_Jalr) //JalrE = 1: PCTargetE = rs1 + imm, bit 0 is cleared
+{
+    top->JalrE = 1;
+    top-> RD1E = 0x111; //RD1E -> SrcAE = 0x111
+    top-> ALUSrcE = 1; //
+    top-> ImmExtE = 0x110; //SrcBE (ALUSrcE = 1) -> SrcBE = 0x110
+
+    top->eval();
+    EXPECT_EQ(top-> PCTargetE,0x220);
+}
+```
+
+*An odd sum (`0x221`) was deliberately chosen to verify both target selection and the clearing of bit 0. An even sum would not detect whether bit 0 is cleared.*
+
+**LUI Pass-Through**
+
+```cpp
+TEST_F(ExecuteTestbench, Pass) //LUI pass -> nothing is done
+{
+    top->ALUControlE = 0b111; //Pass SrcBE operation
+    top-> ALUSrcE = 1; //SrcBE = ImmExtE
+    top-> ImmExtE = 0xFFFFF000; //bottom 12 bits of U-type is Zero
+    top-> RD1E = 2; //would see 0xFFFFF002 if it was wrong
+
+    top->eval();
+    EXPECT_EQ(top->ALUResultE,0xFFFFF000);
+}
+```
+
+*A non-zero first operand was used to distinguish the pass-through operation from addition, which would incorrectly produce `0xFFFFF002`.*
+
+**All 15 Execute-stage unit tests passed.**
+
+#### Hazard Unit Integration
+
+Ojas implemented the Hazard Unit according to the interface specification, which I subsequently integrated into `top.sv`.
+
+| Hazard            | PC       | F/D   | D/E   |
+|-------------------|----------|-------|-------|
+| Load-use          | Hold     | Hold  | Clear |
+| Taken branch/jump | Redirect | Clear | Clear |
+
+During a load-use hazard, clearing D/E inserts a bubble into Execute whilst allowing the load instruction to advance. For a taken branch or jump, both F/D and D/E are cleared to discard the two wrong-path instructions.
+
+#### Register-File Timing and System Verification
+
+Following hazard integration, only 2/5 reference programs passed.
+
+| Instruction   | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 5 | Cycle 6 |
+|---------------|:-------:|:-------:|:-------:|:-------:|:-------:|:-------:|
+| Producer      |    F    |    D    |    E    |    M    |  **W**  |         |
+| Instruction 2 |         |    F    |    D    |    E    |    M    |    W    |
+| Instruction 3 |         |         |    F    |    D    |    E    |    M    |
+| Consumer      |         |         |         |    F    |  **D**  |    E    |
+
+*With rising-edge writes, the consumer captures a stale register value. By the time it reaches Execute, the producer has left the pipeline, making forwarding ineffective.*
+
+The register file still used `posedge` as Pravallika's falling-edge modification had been merged into `main` rather than `Pipeline`. Cherry-picking her commit ([`ded51ec`](https://github.com/AlfredHong2006/Team10/commit/ded51ec)) resolved this issue.
+
+**All 5/5 reference programs passed without NOP insertion** ([`8c74c2a`](https://github.com/AlfredHong2006/Team10/commit/8c74c2a)).
 
 ## 4. Cache Hierarchy
 ### 4.1 Architectural Decisions and Trade-offs
