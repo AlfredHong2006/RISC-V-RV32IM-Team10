@@ -99,24 +99,22 @@ always_comb begin
                 ImmSrc   =      0;              //I 
                 ALUControl  =   0;     
             end
-            3'b111: begin //andi
+            3'b001: begin //slli
                 RegWrite = 1;
                 ALUSrc = 1;
                 ImmSrc = 0; // I-type
-                ALUControl = 2; // AND operation
+                ALUControl = 8; // SLL operation
             end
-            3'b110: begin //ori
+            3'b101: begin //srli/srai
                 RegWrite = 1;
                 ALUSrc = 1;
                 ImmSrc = 0; // I-type
-                ALUControl = 3; // OR operation
-            end
-            3'b100: begin //xori
-                RegWrite = 1;
-                ALUSrc = 1;
-                ImmSrc = 0; // I-type
-                ALUControl = 4; // XOR operation
-            end
+                if (instr[30] == 1'b0) begin //srli
+                    ALUControl = 9; // SRL operation
+                end else begin //srai
+                    ALUControl = 10; // SRA operation
+                end
+            end 
             3'b010: begin //slti
                 RegWrite = 1;
                 ALUSrc = 1;
@@ -128,6 +126,24 @@ always_comb begin
                 ALUSrc = 1;
                 ImmSrc = 0; // I-type
                 ALUControl = 6; // SLTU operation
+            end
+            3'b100: begin //xori
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 4; // XOR operation
+            end
+            3'b110: begin //ori
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 3; // OR operation
+            end
+            3'b111: begin //andi
+                RegWrite = 1;
+                ALUSrc = 1;
+                ImmSrc = 0; // I-type
+                ALUControl = 2; // AND operation
             end
             default:; 
         endcase
@@ -149,20 +165,19 @@ always_comb begin
                     ALUControl = 1; // SUB operation
                 end
             end
-            3'b111: begin //and
+            3'b001: begin //sll
                 RegWrite = 1;
                 ALUSrc = 0;
-                ALUControl = 2; // AND operation
+                ALUControl = 8; // SLL operation
             end
-            3'b110: begin //or
+            3'b101: begin //srl/sra
                 RegWrite = 1;
                 ALUSrc = 0;
-                ALUControl = 3; // OR operation
-            end
-            3'b100: begin //xor
-                RegWrite = 1;
-                ALUSrc = 0;
-                ALUControl = 4; // XOR operation
+                if (instr[30] == 1'b0) begin //srl
+                    ALUControl = 9; // SRL operation
+                end else begin //sra
+                    ALUControl = 10; // SRA operation
+                end
             end
             3'b010: begin //slt
                 RegWrite = 1;
@@ -173,6 +188,21 @@ always_comb begin
                 RegWrite = 1;
                 ALUSrc = 0;
                 ALUControl = 6; // SLTU operation
+            end
+            3'b100: begin //xor
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 4; // XOR operation
+            end
+            3'b110: begin //or
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 3; // OR operation
+            end
+            3'b111: begin //and
+                RegWrite = 1;
+                ALUSrc = 0;
+                ALUControl = 2; // AND operation
             end
             default:; 
         endcase
