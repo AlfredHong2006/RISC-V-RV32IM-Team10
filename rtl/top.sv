@@ -279,6 +279,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUControlD(ALUControlD),
     .Funct3D(Funct3D),
     .MulDivD(MulDivD),
+    .ALUSrcPCD(ALUSrcPCD),
 
     .PCE(PCE),
     .PCPlus4E(PCPlus4E),
@@ -297,7 +298,8 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUSrcE(ALUSrcE),
     .ALUControlE(ALUControlE),
     .Funct3E(Funct3E),
-    .MulDivE(MulDivE)
+    .MulDivE(MulDivE),
+    .ALUSrcPCE(ALUSrcPCE)
 
 );
 
