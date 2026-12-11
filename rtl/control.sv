@@ -208,6 +208,14 @@ always_comb begin
             default:; 
         endcase
     end
+
+    7'b0010111: begin //U-type: auipc
+        RegWrite = 1;
+        ALUSrc = 1;
+        ImmSrc = 4; // U-type
+        ALUControl = 0; // ADD operation
+        ALUSrcPC = 1; // Use PC as SrcA
+    end
     endcase
 
 end
