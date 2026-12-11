@@ -73,16 +73,6 @@ always_comb begin
         Jalr =          1;
     end
 
-    7'b0110011 :begin                   // R-type 
-    if (instr[31:25] == 7'b0000001) begin //funct7: Multiply,Divide,REM
-        MulDiv =        1;
-        RegWrite=       1;
-    end
-    else if(funct3 == 3'b000 && instr[30] == 1'b0)begin //add: rd = rs1+rs2
-        RegWrite =      1;
-    end
-    end
-
     7'b0110111:begin                    //U - type: lui
     RegWrite =          1;
     ImmSrc =            4;
@@ -148,7 +138,21 @@ always_comb begin
     end
 
     7'b0110011: begin
+        if (instr[31:25] == 7'b0000001) begin //funct7: Multiply,Divide,REM
+        MulDiv =        1;
+        RegWrite=       1;
+        end
+
         case (funct3)
+            3'b000: begin //add/sub
+                RegWrite = 1;
+                ALUSrc = 0;
+                if (instr[30] == 1'b0) begin //add
+                    ALUControl = 0; // ADD operation
+                end else begin //sub
+                    ALUControl = 1; // SUB operation
+                end
+            end
             3'b111: begin //and
                 RegWrite = 1;
                 ALUSrc = 0;
