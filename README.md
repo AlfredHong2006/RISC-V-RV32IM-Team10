@@ -78,7 +78,10 @@ The following tables summarise each team member's contributions throughout the p
 | Branch predictor unit | | +++ | | |
 | Branch predictor pipeline integration | | +++ | | |
 | Branch predictor performance evaluation | | +++ | | |
-| Additional memory instructions* | | | +++ | |
+| Additional load instructions | | | +++ | |
+| Additional store instructions | | | +++ | |
+| Memory stage integration | | | +++ | |
+| Assembly tests for new instructions | | | +++ | |
 | RV32I branch instructions | | +++ | | |
 
 *Work developed on separate extension branches. Final integration and verification status must be confirmed separately.*
@@ -98,7 +101,7 @@ The following tables summarise each team member's contributions throughout the p
 | Main memory testbench | +++ | | | |
 | RV32M unit testbench | +++ | | | |
 | RV32M CPU integration test | +++ | | | |
-| Additional assembly tests | | +++ | | |
+| Additional assembly tests | | +++ | + | |
 | F1 assembly program | | +++ | | |
 | F1 testbench | | +++ | | |
 | F1 and PDF Vbuddy demonstrations | | + | +++ | |
