@@ -217,7 +217,6 @@ memory memory(
     .rst(rst),
     .ResultSrcM(ResultSrcM),
     .Funct3M(Funct3M),
-    .MemStall(MemStall)
     .MemStall(MemStall),
     .L2Miss(L2Miss)
 );
@@ -337,7 +336,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUControlE(ALUControlE),
     .Funct3E(Funct3E),
     .MulDivE(MulDivE),
-    .ALUSrcPCE(ALUSrcPCE)
+    .ALUSrcPCE(ALUSrcPCE),
 
     .PredTakenD(PredTakenD),
     .PredTargetD(PredTargetD),
