@@ -10,7 +10,7 @@ I used AI in this project to assist with:
 
 1. Understanding processor architecture, instruction encoding, cache behaviour and pipelining.
 2. Reviewing selected portions of SystemVerilog and testbench code to assist with development, but not to replace it.
-3. Generating small portions of code, which I subsequently reviewed, understood, and tested.
+3. Assisting with writing selected code snippets, which I subsequently reviewed, understood and tested
 4. Structuring and reviewing the README.md, as well as proofreading, formatting and formalising the individual contribution report.
 5. Git commands in repository management.
 6. Generating the port-names.md, pipeline-inferface.md and cache-spec.md, albeit all the architectural decisions within were my own.
