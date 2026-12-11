@@ -26,6 +26,9 @@ module pipe_de #(
     input logic [2:0] Funct3D,
     input logic MulDivD,
     input logic ALUSrcPCD,
+    input logic PredTakenD,
+    input logic [DATA_WIDTH-1:0] PredTargetD,
+    input logic [1:0] RasSpD,
 
     //outputs to execute stage
     output logic [DATA_WIDTH-1:0] PCE,
@@ -46,7 +49,10 @@ module pipe_de #(
     output logic [3:0] ALUControlE,
     output logic [2:0] Funct3E,
     output logic MulDivE,
-    output logic ALUSrcPCE
+    output logic ALUSrcPCE,
+    output logic PredTakenE,
+    output logic [DATA_WIDTH-1:0] PredTargetE,
+    output logic [1:0] RasSpE
 );
 always_ff @(posedge clk) begin
     // synchronous reset
@@ -69,7 +75,13 @@ always_ff @(posedge clk) begin
         ALUControlE     <= '0;
         Funct3E         <= '0;
         MulDivE         <= 1'b0;
+
         ALUSrcPCE       <= 1'b0;
+
+        // branch predictor wiring
+        PredTakenE <= 1'b0;
+        PredTargetE <= '0;
+        RasSpE <= '0;
 
     // pipeline enable
     // when en = 0, the register blocks clr
@@ -94,7 +106,13 @@ always_ff @(posedge clk) begin
             ALUControlE     <= '0;
             Funct3E         <= '0;
             MulDivE         <= 1'b0;
+
             ALUSrcPCE       <= 1'b0;
+
+            PredTakenE <= 1'b0;
+            PredTargetE <= '0;
+            RasSpE <= '0;
+
         end else begin
             PCE             <= PCD;
             PCPlus4E        <= PCPlus4D;
@@ -115,6 +133,11 @@ always_ff @(posedge clk) begin
             Funct3E         <= Funct3D;
             MulDivE         <= MulDivD;
             ALUSrcPCE       <= ALUSrcPCD;
+
+            // branch predictor wiring
+            PredTakenE <= PredTakenD;
+            PredTargetE <= PredTargetD;
+            RasSpE <= RasSpD;
         end
     end
 end

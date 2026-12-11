@@ -6,9 +6,19 @@ module top #(
 /* verilator lint_off UNUSED */
     input logic trigger, //used by the testbench
 /* verilator lint_on UNUSED */
-    output  logic [DATA_WIDTH-1:0] a0    
+    output  logic [DATA_WIDTH-1:0] a0,  
 
-    
+    // performance counters extension (read by testbnch)
+    output logic [31:0] cycles,
+    output logic [31:0] instret,
+    output logic [31:0] flushes,
+    output logic [31:0] loaduse_stalls,
+    output logic [31:0] freeze_cycles,
+    output logic [31:0] branches,
+    output logic [31:0] taken,
+    output logic [31:0] mem_accesses,
+    output logic [31:0] cache_misses,
+    output logic [31:0] l2_misses
 
 );
 
@@ -91,6 +101,7 @@ module top #(
     logic RegWriteM;
     logic MemWriteM;
     logic MemStall;
+    logic L2Miss;
 
     //W
 
@@ -112,15 +123,29 @@ module top #(
     logic Flush;
     logic Freeze;
 
-
-
+    // branch predictor unit
+    logic PredTakenF;
+    logic PredTakenD;
+    logic PredTakenE;
+    logic [DATA_WIDTH-1:0] PredTargetF;
+    logic [DATA_WIDTH-1:0] PredTargetD;
+    logic [DATA_WIDTH-1:0] PredTargetE;
+    logic [1:0] RasSpF;
+    logic [1:0] RasSpD;
+    logic [1:0] RasSpE;
+    logic MispredictE;
+    logic [DATA_WIDTH-1:0] PCCorrectE;
 
 fetch fetch(
     .clk(clk),
     .rst(rst),
     .Stall(Stall | Freeze),
-    .PCSrcE((PCSrcE)),
-    .PCTargetE(PCTargetE),
+
+    .MispredictE(MispredictE),
+    .PCCorrectE(PCCorrectE),
+    .PredTakenF(PredTakenF),
+    .PredTargetF(PredTargetF),
+
     .PCF(PCF),
     .PCPlus4F(PCPlus4F),
     .InstrF(InstrF)
@@ -193,6 +218,8 @@ memory memory(
     .ResultSrcM(ResultSrcM),
     .Funct3M(Funct3M),
     .MemStall(MemStall)
+    .MemStall(MemStall),
+    .L2Miss(L2Miss)
 );
 
 writeback writeback(
@@ -256,7 +283,14 @@ pipe_fd pipe_fd( //hold D on load-stall, clear instruction for branch/jump
 
     .PCD(PCD),
     .PCPlus4D(PCPlus4D),
-    .InstrD(InstrD)
+    .InstrD(InstrD),
+
+    .PredTakenF(PredTakenF),
+    .PredTargetF(PredTargetF),
+    .RasSpF(RasSpF),
+    .PredTakenD(PredTakenD),
+    .PredTargetD(PredTargetD),
+    .RasSpD(RasSpD)
 );
 
 pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
@@ -305,9 +339,16 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .MulDivE(MulDivE),
     .ALUSrcPCE(ALUSrcPCE)
 
+    .PredTakenD(PredTakenD),
+    .PredTargetD(PredTargetD),
+    .RasSpD(RasSpD),
+    .PredTakenE(PredTakenE),
+    .PredTargetE(PredTargetE),
+    .RasSpE(RasSpE)
+
 );
 
-
+// hazard unit wiring
 hazard hazard(
     .Rs1D(Rs1D),
     .Rs2D(Rs2D),
@@ -319,13 +360,76 @@ hazard hazard(
     .RegWriteM(RegWriteM),
     .RegWriteW(RegWriteW),
     .ResultSrcE(ResultSrcE),
-    .PCSrcE(PCSrcE),
+    .PCSrcE(MispredictE),
     .ForwardAE(ForwardAE),
     .ForwardBE(ForwardBE),
     .Stall(Stall),
     .Flush(Flush),
     .MemStall(MemStall),
     .Freeze(Freeze)
+);
+
+// performance counters wiring
+perf_counts perf_counts(
+    .clk(clk),
+    .rst(rst),
+
+    .RegWriteE(RegWriteE),
+    .MemWriteE(MemWriteE),
+    .BranchE(BranchE),
+    .JumpE(JumpE),
+    .PCSrcE(PCSrcE),
+    .Flush(Flush),
+    .Stall(Stall),
+    .Freeze(Freeze),
+
+    .MemWriteM(MemWriteM),
+    .ResultSrcM(ResultSrcM),
+    .MemStall(MemStall),
+    .L2Miss(L2Miss),
+
+    .cycles(cycles),
+    .instret(instret),
+    .flushes(flushes),
+    .loaduse_stalls(loaduse_stalls),
+    .freeze_cycles(freeze_cycles),
+    .branches(branches),
+    .taken(taken),
+    
+    .mem_accesses(mem_accesses),
+    .cache_misses(cache_misses),
+    .l2_misses(l2_misses)
+);
+
+// branch predictor wiring
+branch_predictor branch_predictor(
+    .clk(clk),
+    .rst(rst),
+
+    // fetch
+    .PCF(PCF),
+    .PCPlus4F(PCPlus4F),
+    .Stall(Stall),
+    .Freeze(Freeze),
+    .PredTakenF(PredTakenF),
+    .PredTargetF(PredTargetF),
+    .RasSpF(RasSpF),
+
+    // execute
+    .PCE(PCE),
+    .PCPlus4E(PCPlus4E),
+    .PCTargetE(PCTargetE),
+    .PCSrcE(PCSrcE),
+    .BranchE(BranchE),
+    .JumpE(JumpE),
+    .JalrE(JalrE),
+    .RdE(RdE),
+    .Rs1E(Rs1E),
+    .PredTakenE(PredTakenE),
+    .PredTargetE(PredTargetE),
+    .RasSpE(RasSpE),
+    .MispredictE(MispredictE),
+    .PCCorrectE(PCCorrectE)
 );
 
 endmodule

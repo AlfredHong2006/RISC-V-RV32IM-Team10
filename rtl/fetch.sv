@@ -5,8 +5,10 @@ module fetch#(
     input logic clk,
     input logic rst,
     input logic Stall,
-    input logic PCSrcE,
-    input logic [DATA_WIDTH-1:0] PCTargetE,
+    input logic MispredictE,
+    input logic [DATA_WIDTH-1:0] PCCorrectE,
+    input logic PredTakenF,
+    input logic [DATA_WIDTH-1:0] PredTargetF,
     
     output logic [DATA_WIDTH-1:0]PCF,
     output logic [DATA_WIDTH-1:0]PCPlus4F,
@@ -15,7 +17,13 @@ module fetch#(
 
 logic [DATA_WIDTH-1:0] PCNextF;
 assign PCPlus4F = PCF + 4; //Adder
-assign PCNextF = PCSrcE ? PCTargetE: PCPlus4F; //Mux before insmem
+
+// updated next pc for the branch predictor module
+always_comb begin
+    if(MispredictE) PCNextF = PCCorrectE;
+    else if(PredTakenF) PCNextF = PredTargetF;
+    else PCNextF = PCPlus4F;
+end
 
 pc pc(
     .clk(clk),
