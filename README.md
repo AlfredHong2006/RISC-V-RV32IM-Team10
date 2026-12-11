@@ -71,8 +71,11 @@ The following tables summarise each team member's contributions throughout the p
 | RV32M pipeline integration | +++ | | | |
 | RV32M arithmetic unit tests	| +++ | | | |
 | RV32M assembly and CPU integration test	| +++ | | | |
+| RV32M load-use hazard verification | +++ | | | |
 | Performance counters module | | +++ | | |
 | Performance counter integration | | +++ | | |
+| Performance-counter correctness tests | +++ | | | |
+| AMAT experiment: effect of main-memory latency | +++ | | | |
 | CPU performance measurement across all test programs | | +++ | | |
 | Branch target buffer with 2-bit saturating counters | | +++ | | |
 | Return-address stack with mispredict recovery | | +++ | | |
