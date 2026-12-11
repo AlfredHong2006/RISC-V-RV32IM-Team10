@@ -553,33 +553,33 @@ The register file still used `posedge` as Pravallika's falling-edge modification
 
 ### 4.0 Summary of Contributions
 
-| Contribution | Files | Commits |
-|--------------|-------|---------|
-| Cache architecture, design specification and interface standardisation | `docs/cache-spec.md` | [ea25862](https://github.com/AlfredHong2006/Team10/commit/ea25862), [2183733](https://github.com/AlfredHong2006/Team10/commit/2183733) |
-| Extended data memory to support word writes | `rtl/datamem.sv` | [3cdaf1a](https://github.com/AlfredHong2006/Team10/commit/3cdaf1a) |
-| Parameterised main memory latency and unit testing | `rtl/main_memory.sv`, `tb/tests/main_memory_tb.cpp` | [1dcb0ae](https://github.com/AlfredHong2006/Team10/commit/1dcb0ae) |
-| Memory stage redesign: byte selection, byte merging and memory request logic | `rtl/memory.sv`, `rtl/top.sv` | [d895371](https://github.com/AlfredHong2006/Team10/commit/d895371) |
-| 16 KB two-way set-associative L2 cache | `rtl/L2_cache.sv` | [7934f20](https://github.com/AlfredHong2006/Team10/commit/7934f20) |
-| Cache storage debugging and reset logic corrections | `rtl/cache_storage.sv` | [3c956c9](https://github.com/AlfredHong2006/Team10/commit/3c956c9), [9c202d5](https://github.com/AlfredHong2006/Team10/commit/9c202d5) |
-| L2 cache unit testing | `tb/tests/L2_cache_tb.cpp` | [338577d](https://github.com/AlfredHong2006/Team10/commit/338577d) |
-| Cache hierarchy integration, pipeline freeze and system verification | `rtl/memory.sv`, `rtl/top.sv`, `rtl/hazard.sv`, `rtl/cache_ctrl.sv` | [65741d5](https://github.com/AlfredHong2006/Team10/commit/65741d5), [5251726](https://github.com/AlfredHong2006/Team10/commit/5251726), [d20f825](https://github.com/AlfredHong2006/Team10/commit/d20f825) |
+| Contribution                                                                 | Files                                                               | Commits                                                                                                                                                                                                    |
+|------------------------------------------------------------------------------|---------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Cache architecture, design specification and interface standardisation       | `docs/cache-spec.md`                                                | [ea25862](https://github.com/AlfredHong2006/Team10/commit/ea25862), [2183733](https://github.com/AlfredHong2006/Team10/commit/2183733)                                                                     |
+| Extended data memory to support word writes                                  | `rtl/datamem.sv`                                                    | [3cdaf1a](https://github.com/AlfredHong2006/Team10/commit/3cdaf1a)                                                                                                                                         |
+| Parameterised main memory latency and unit testing                           | `rtl/main_memory.sv`, `tb/tests/main_memory_tb.cpp`                 | [1dcb0ae](https://github.com/AlfredHong2006/Team10/commit/1dcb0ae)                                                                                                                                         |
+| Memory stage redesign: byte selection, byte merging and memory request logic | `rtl/memory.sv`, `rtl/top.sv`                                       | [d895371](https://github.com/AlfredHong2006/Team10/commit/d895371)                                                                                                                                         |
+| 16 KB two-way set-associative L2 cache                                       | `rtl/L2_cache.sv`                                                   | [7934f20](https://github.com/AlfredHong2006/Team10/commit/7934f20)                                                                                                                                         |
+| Cache storage debugging and reset logic corrections                          | `rtl/cache_storage.sv`                                              | [3c956c9](https://github.com/AlfredHong2006/Team10/commit/3c956c9), [9c202d5](https://github.com/AlfredHong2006/Team10/commit/9c202d5)                                                                     |
+| L2 cache unit testing                                                        | `tb/tests/L2_cache_tb.cpp`                                          | [338577d](https://github.com/AlfredHong2006/Team10/commit/338577d)                                                                                                                                         |
+| Cache hierarchy integration, pipeline freeze and system verification         | `rtl/memory.sv`, `rtl/top.sv`, `rtl/hazard.sv`, `rtl/cache_ctrl.sv` | [65741d5](https://github.com/AlfredHong2006/Team10/commit/65741d5), [5251726](https://github.com/AlfredHong2006/Team10/commit/5251726), [d20f825](https://github.com/AlfredHong2006/Team10/commit/d20f825) |
 
 ### 4.1 Architectural Decisions and Trade-offs
 
 The following architecture was decided upon:
 
-| Design decision | Choice | Justification |
-|-----------------|--------|---------------|
-| Hierarchy | L1 & L2 | Allows blocks no longer present in L1 to remain accessible at a lower latency than main memory |
-| Associativity | Two-way | Reduces conflict misses without significant additional complexity |
-| L1 capacity | 4 KB | Meets the project requirements |
-| L2 capacity | 16 KB | Provides greater storage capacity than L1 |
-| Block size | One word | Simplifies allocation without requiring multiple word transfers |
-| Replacement policy | LRU | Retains the most recently accessed blocks |
-| Write policy | Write-through | Avoids dirty bits and write-back logic upon eviction |
-| Allocation policy | Write-allocate | Allows subsequent loads to benefit from previous stores |
-| Inclusion policy | Non-inclusive | L2 evictions do not require invalidation of L1 |
-| Additional read latency | L1: 0, L2: 2, Main Memory: 4 cycles | Models the different access latencies within the hierarchy |
+| Design decision         | Choice                              | Justification                                                                                  |
+|-------------------------|-------------------------------------|------------------------------------------------------------------------------------------------|
+| Hierarchy               | L1 & L2                             | Allows blocks no longer present in L1 to remain accessible at a lower latency than main memory |
+| Associativity           | Two-way                             | Reduces conflict misses without significant additional complexity                              |
+| L1 capacity             | 4 KB                                | Meets the project requirements                                                                 |
+| L2 capacity             | 16 KB                               | Provides greater storage capacity than L1                                                      |
+| Block size              | One word                            | Simplifies allocation without requiring multiple word transfers                                |
+| Replacement policy      | LRU                                 | Retains the most recently accessed blocks                                                      |
+| Write policy            | Write-through                       | Avoids dirty bits and write-back logic upon eviction                                           |
+| Allocation policy       | Write-allocate                      | Allows subsequent loads to benefit from previous stores                                        |
+| Inclusion policy        | Non-inclusive                       | L2 evictions do not require invalidation of L1                                                 |
+| Additional read latency | L1: 0, L2: 2, Main Memory: 4 cycles | Models the different access latencies within the hierarchy                                     |
 
 Write-through was chosen over write-back to simplify the design, ensuring that main memory remains up to date without requiring dirty bits or additional eviction logic.
 
@@ -674,13 +674,13 @@ Integration with no additional latency resulted in 5/5 tests passing. However, t
 
 Thus, enabling L2 and main memory delays separately helped isolate the problem and identify an error which would otherwise have been difficult to spot.
 
-| L2 delay | Main memory delay | PDF result |
-|----------|-------------------|------------|
-| 0 | 0 | 15363 |
-| 2 | 0 | 15350 |
-| 0 | 4 | 14770 |
-| 2 | 4 | 14760 |
-| 2 (after fix) | 4 (after fix) | 15363 |
+| L2 delay      | Main memory delay | PDF result |
+|---------------|-------------------|------------|
+| 0             | 0                 | 15363      |
+| 2             | 0                 | 15350      |
+| 0             | 4                 | 14770      |
+| 2             | 4                 | 14760      |
+| 2 (after fix) | 4 (after fix)     | 15363      |
 
 ```systemverilog
 .en(!Stall | Freeze),   // incorrect
@@ -693,38 +693,122 @@ Following the correction, all 5 test cases passed.
 
 ### 4.6 Verification
 
-| Testbench | Tests | Result |
-|-----------|-------|--------|
-| `main_memory_tb.cpp` | Read latency, no request, reset during request | 3/3 |
-| `L2_cache_tb.cpp` | Miss followed by hit, write-through, LRU | 3/3 |
-| `verify.cpp` | Reference programs with additional latency | 5/5 |
+| Testbench            | Tests                                          | Result |
+|----------------------|------------------------------------------------|--------|
+| `main_memory_tb.cpp` | Read latency, no request, reset during request | 3/3    |
+| `L2_cache_tb.cpp`    | Miss followed by hit, write-through, LRU       | 3/3    |
+| `verify.cpp`         | Reference programs with additional latency     | 5/5    |
 
 To differentiate between LRU and FIFO, 3 addresses were used (`0x0000`, `0x2000`, `0x4000`) with the same set index but different tags.
 
 By accessing `0x0000` again before allocating `0x4000`, `0x2000` should be evicted under LRU, whereas FIFO would evict `0x0000`.
-### 4.4 Word Writes and Byte Handling
-### 4.5 Pipeline Freeze Mechanism
-### 4.6 Cache Integration and Debugging
-### 4.7 Verification
 
 ## 5. Extensions
-### 5.1 RV32M Architectural Decisions
-### 5.2 Multiplication
-### 5.3 Division and Remainder
-### 5.4 RV32M Pipeline Integration
-### 5.5 RV32M Verification and Debugging
-### 5.6 Performance Counter Verification
-### 5.7 AMAT Experiment
-## 6. Project Management and Technical Leadership
-### 6.1 Repository Organisation
-### 6.2 Task Allocation
-### 6.3 Interface Specifications
-### 6.4 Code Review and Integration
 
-## 7. Mistakes and Lessons Learned
+### 5.0 Summary of Contributions
 
-## 8. Personal Reflection
+| Contribution                                                                                | Files                                                                                     | Commits                                                                                                                                |
+|---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| Implementation of all eight RV32M instructions, including signedness and edge-case handling | `rtl/muldiv.sv`                                                                           | [feca881](https://github.com/AlfredHong2006/Team10/commit/feca881), [1f05e29](https://github.com/AlfredHong2006/Team10/commit/1f05e29) |
+| RV32M control logic and pipeline integration                                                | `rtl/control.sv`, `rtl/decode_stage.sv`, `rtl/pipe_de.sv`, `rtl/execute.sv`, `rtl/top.sv` | [f788089](https://github.com/AlfredHong2006/Team10/commit/f788089)                                                                     |
+| Standalone RV32M unit testing and debugging                                                 | `tb/tests/muldiv_tb.cpp`, `rtl/muldiv.sv`                                                 | [1f05e29](https://github.com/AlfredHong2006/Team10/commit/1f05e29)                                                                     |
+| CPU-level RV32M integration testing                                                         | `tb/asm/6_muldiv.s`, `tb/tests/verify.cpp`                                                | [f788089](https://github.com/AlfredHong2006/Team10/commit/f788089)                                                                     |
 
+### 5.1 RV32M Arithmetic Unit
+
+All eight RV32M instructions share the same R-type opcode (`0110011`) and `funct7` (`0000001`). Thus, `Funct3` is used to distinguish between the eight operations.
+
+| Instruction | `funct3` | `SrcA`   | `SrcB`   | Result           |
+|-------------|----------|----------|----------|------------------|
+| MUL         | `000`    | Any      | Any      | `Product[31:0]`  |
+| MULH        | `001`    | Signed   | Signed   | `Product[63:32]` |
+| MULHSU      | `010`    | Signed   | Unsigned | `Product[63:32]` |
+| MULHU       | `011`    | Unsigned | Unsigned | `Product[63:32]` |
+| DIV         | `100`    | Signed   | Signed   | `SrcA / SrcB`    |
+| DIVU        | `101`    | Unsigned | Unsigned | `SrcA / SrcB`    |
+| REM         | `110`    | Signed   | Signed   | `SrcA % SrcB`    |
+| REMU        | `111`    | Unsigned | Unsigned | `SrcA % SrcB`    |
+
+As multiplication of two 32-bit operands can produce a 64-bit result, I used sign extension and zero extension to obtain the three different products:
+
+```systemverilog
+assign Result_SS = {{DATA_WIDTH{SrcA[DATA_WIDTH-1]}}, SrcA}*{{DATA_WIDTH{SrcB[DATA_WIDTH-1]}}, SrcB};
+assign Result_SU = {{DATA_WIDTH{SrcA[DATA_WIDTH-1]}}, SrcA} * {{DATA_WIDTH{1'b0}},SrcB};
+assign Result_UU = {{DATA_WIDTH{1'b0}},SrcA} * {{DATA_WIDTH{1'b0}},SrcB};
+```
+
+The lower 32 bits are independent of operand signedness, so `MUL` can reuse `Result_SS`.
+
+For division and remainder, I referred to the [official RISC-V M-extension specification](https://docs.riscv.org/reference/isa/v20260120/unpriv/m-st-ext.html):
+
+> The quotient of division by zero has all bits set, and the remainder of division by zero equals the dividend. Signed division overflow occurs only when the most-negative integer is divided by −1. The quotient of a signed division with overflow is equal to the dividend, and the remainder is zero. Unsigned division overflow cannot occur.
+
+```systemverilog
+assign SafeSrcB = (DivByZero || SignedOverflow) ? {{(DATA_WIDTH-1){1'b0}}, 1'b1}: SrcB; //pass B if safe
+assign QuotientSigned = $signed(SrcA) / $signed (SafeSrcB); //$signed casts as two's-compliment
+assign RemainderSigned = $signed(SrcA) % $signed(SafeSrcB);
+```
+
+`SafeSrcB` substitutes the divisor with 1 for signed division and remainder in either exceptional case, whilst the output logic returns the result specified by RISC-V.
+
+### 5.2 Pipeline Integration
+
+A separate `MulDiv` control signal was implemented rather than expanding `ALUControl`.
+
+Within the R-type opcode (`0110011`), RV32M instructions are identified by `funct7 = 7'b0000001`.
+
+```systemverilog
+if (instr[31:25] == 7'b0000001) begin //funct7: Multiply,Divide,REM
+    MulDiv =        1;
+    RegWrite=       1;
+end
+```
+
+`MulDivD` is propagated through the D/E pipeline register to `MulDivE`, whilst accounting for reset, clear and freeze.
+
+The forwarded operands are connected to `muldiv`, and a multiplexer was created to select between the ALU and RV32M results, allowing reuse of the existing forwarding and writeback paths without modifying the hazard unit.
+
+```systemverilog
+muldiv muldiv(
+    .SrcA(SrcAE),
+    .SrcB(SrcBE),
+    .Funct3(Funct3E),
+    .MulDivResult(MulDivResultE)
+);
+
+assign ALUResultE = MulDivE ? MulDivResultE : ALUOutE;
+```
+
+
+### 5.3 Debugging and Verification
+
+Initially, signed division and remainder operations incorrectly returned 1 and 0 respectively. `SafeSrcB`, `QuotientSigned` and `RemainderSigned` were not explicitly declared, resulting in implicit one-bit nets rather than 32-bit signals. This was resolved by explicitly declaring their widths:
+
+```systemverilog
+logic [DATA_WIDTH-1:0] SafeSrcB;
+logic [DATA_WIDTH-1:0] QuotientSigned;
+logic [DATA_WIDTH-1:0] RemainderSigned;
+```
+
+All 10 standalone tests passed, covering all eight instructions, signed division by zero and signed overflow.
+
+`6_muldiv.s` was written to test pipeline integration and forwarding.
+
+```assembly
+li t1, 2                #put 2 in t1
+li t2, 3                #put 3 in t2
+mul t3, t1, t2          #multiply 3*2 = 6
+add a0, t3, t3          #a0 = t3*2 = 12, to test forwarding
+```
+
+The immediate use of `t3` by ADD tests whether the multiplication result is correctly forwarded. The subsequent division and remainder operations give an expected final value of 16 in `a0`.
+
+Following integration, all 12 CPU tests passed, including `TestMulDiv`, the five original reference programs and the additional verification programs.
+
+```text
+[==========] 12 tests from 1 test suite ran. (2228 ms total)
+[  PASSED  ] 12 tests.
+```
 
 ## 8. Personal Reflection
 
