@@ -104,6 +104,8 @@ The following tables summarise each team member's contributions throughout the p
 | RV32I branch decode | | +++ | | |
 | Signed and unsigned branch comparison in ALU | | +++ | | |
 | Branch instruction assembly test and CPU test | | +++ | | |
+| Multi word cache blocks | | | | +++ |
+
 
 ### Testing and Verification
 
