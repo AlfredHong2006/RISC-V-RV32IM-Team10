@@ -2,15 +2,58 @@
 
 ## Table of Contents
 
+- [Alfred Hong: Individual Contributions and Reflection](#alfred-hong-individual-contributions-and-reflection)
+  - [Table of Contents](#table-of-contents)
+  - [1. Introduction](#1-introduction)
+  - [2. Phase 1: Lab 4 \& Single-Cycle Processor](#2-phase-1-lab-4--single-cycle-processor)
+    - [2.0 Summary of Contributions](#20-summary-of-contributions)
+    - [2.0.1 Lab 4](#201-lab-4)
+    - [2.1 Control Unit](#21-control-unit)
+    - [2.2 Sign Extension](#22-sign-extension)
+    - [2.3 Program Counter and PCNext](#23-program-counter-and-pcnext)
+    - [2.4 Instruction Memory](#24-instruction-memory)
+    - [2.5 Single-Cycle Datapath Integration](#25-single-cycle-datapath-integration)
+    - [2.6 Verification and Debugging](#26-verification-and-debugging)
+    - [2.7 Learning Points:](#27-learning-points)
+  - [3. Pipelined Processor](#3-pipelined-processor)
+    - [3.0 Summary of Contributions](#30-summary-of-contributions)
+    - [3.1 Architecture and Interface Specification](#31-architecture-and-interface-specification)
+    - [3.2 Pipelined Control Unit](#32-pipelined-control-unit)
+      - [LUI Redesign](#lui-redesign)
+    - [3.3 Fetch Stage](#33-fetch-stage)
+    - [3.4 Execute Stage](#34-execute-stage)
+    - [3.5 Memory and Writeback Stages](#35-memory-and-writeback-stages)
+    - [3.6 Top-Level Integration](#36-top-level-integration)
+    - [3.7 Hazard Integration and Verification](#37-hazard-integration-and-verification)
+      - [Execute Stage Unit Testing](#execute-stage-unit-testing)
+      - [Hazard Unit Integration](#hazard-unit-integration)
+      - [Register-File Timing and System Verification](#register-file-timing-and-system-verification)
+  - [4. Cache Hierarchy](#4-cache-hierarchy)
+    - [4.0 Summary of Contributions](#40-summary-of-contributions)
+    - [4.1 Architectural Decisions and Trade-offs](#41-architectural-decisions-and-trade-offs)
+    - [4.2 L2 Cache](#42-l2-cache)
+    - [4.3 Main Memory and Latency Modelling](#43-main-memory-and-latency-modelling)
+    - [4.4 Memory Stage Redesign](#44-memory-stage-redesign)
+    - [4.5 Pipeline Freeze and Integration](#45-pipeline-freeze-and-integration)
+    - [4.6 Verification](#46-verification)
+  - [5. Extensions](#5-extensions)
+    - [5.0 Summary of Contributions](#50-summary-of-contributions)
+    - [5.1 RV32M Arithmetic Unit](#51-rv32m-arithmetic-unit)
+    - [5.2 Pipeline Integration](#52-pipeline-integration)
+    - [5.3 Debugging and Verification](#53-debugging-and-verification)
+  - [6. Project Management and Technical Leadership](#6-project-management-and-technical-leadership)
+    - [6.1 Project Organisation](#61-project-organisation)
+    - [6.2 Technical Leadership](#62-technical-leadership)
+    - [6.3 Workload Distribution](#63-workload-distribution)
+  - [7. Personal Reflection](#7-personal-reflection)
+  - [8. Future Improvements](#8-future-improvements)
 ## 1. Introduction
 
-As team lead for Team10, my initial responsibilities included workload distribution, task allocation through GitHub Projects, setting deadlines, coordinating development and system integration.
+As Team10's team lead, I was responsible for project coordination, processor architecture and system integration. My technical contributions spanned all four development phases: the single-cycle processor, pipelined processor, cache hierarchy and RV32M extension.
 
-Throughout the project, I took on additional implementation responsibilities to maintain progress and meet our deadlines, as outlined in the team contribution table.
+Throughout the project, I took on additional implementation responsibilities to maintain progress and to meet our deadlines.
 
-Alongside my organisational responsibilities, my technical contributions included the processor architecture, single-cycle integration, substantial portions of the pipelined processor and cache hierarchy, and the development and integration of the RV32M extension. System-level debugging and verification were also a major part of my responsibilities throughout all phases.
-
-The following sections detail my contributions and the design decisions taken throughout the project.
+This report documents my individual contributions, architectural decisions, verification, debugging and reflections throughout the RISC-V CPU project.
 
 ## 2. Phase 1: Lab 4 & Single-Cycle Processor
 
@@ -167,13 +210,15 @@ These issues could have been avoided through stricter interface checks, reviewin
 
 Processor correctness depends as much on module interfaces and control signals as on individual computational modules.
 
+In the future, I'd use `default_nettype none` to prevent the automatic creation of implicit nets, allowing undeclared signals to be identified during compilation rather than hiding as an error in plain sight.
+
 ## 3. Pipelined Processor
 
 ### 3.0 Summary of Contributions
 
 | Contribution | Files | Commits |
 |--------------|-------|---------|
-| Pipeline architecture and interface specification | `docs/pipeline-inferface.md` | [`21cb8aa`](https://github.com/AlfredHong2006/Team10/commit/21cb8aa) |[`21cb8aa`](https://github.com/AlfredHong2006/Team10/commit/21cb8aa) |
+| Pipeline architecture and interface specification | `docs/pipeline-inferface.md` | [`21cb8aa`](https://github.com/AlfredHong2006/Team10/commit/21cb8aa) |
 | Pipelined Control Unit | `rtl/control.sv` | [`6b4b0ee`](https://github.com/AlfredHong2006/Team10/commit/6b4b0ee) |
 | Fetch stage and PC stall enable | `rtl/fetch.sv`, `rtl/pc.sv` | [`8bb3a28`](https://github.com/AlfredHong2006/Team10/commit/8bb3a28) |
 | Execute stage and forwarding multiplexers | `rtl/execute.sv` | [`5888beb`](https://github.com/AlfredHong2006/Team10/commit/5888beb), [`f0e03f4`](https://github.com/AlfredHong2006/Team10/commit/f0e03f4) |
@@ -208,7 +253,7 @@ The lecture architecture was adapted rather than directly reproduced:
 
 The functionality of four conventional hazard signals was retained using two outputs, with the additional logic implemented in `top.sv`. The Decode-to-Execute register must be cleared during both a load-use stall and a control-flow flush.
 
-Falling-edge register-file writes were specified to allow Decode to access values written back within the same clock cycle, before the next rising edge, resolving dependencies where the consumer is three instructions behind the producer: e.g. addi x1, addi x2, addi x3, add x4.
+Falling-edge register-file writes were specified to allow Decode to access values written back within the same clock cycle, before the next rising edge, resolving dependencies where the consumer is three instructions behind the producer.
 
 
 
@@ -242,7 +287,7 @@ Three control signals were introduced:
 
 #### LUI Redesign
 
-In Phase 1, LUI routed `ImmExt` directly to the writeback multiplexer using `ResultSrc = 11`, bypassing the ALU. However, if a dependent ADDI instruction is in Execute whilst LUI is in Memory, the existing forwarding path would provide `ALUResultM` rather than the immediate.
+In Phase 1, LUI routed `ImmExt` directly to the writeback multiplexer using `ResultSrc = 2'b11`, bypassing the ALU. However, if a dependent ADDI instruction is in Execute whilst LUI is in Memory, the existing forwarding path would provide `ALUResultM` rather than the immediate.
 
 Two options were considered:
 
@@ -583,6 +628,8 @@ The following architecture was decided upon:
 
 Write-through was chosen over write-back to simplify the design, ensuring that main memory remains up to date without requiring dirty bits or additional eviction logic.
 
+However, memory traffic is increased with write-through, as upon every store, main memory is updated.Moreover, using one-word blocks also limits the benefits of spatial locality. What would be better is to fetch neighbouring words together.
+
 The interface (`Req`, `WE`, `A`, `WD`, `RD`, `Ready`) was also standardised across each level of the hierarchy, allowing incremental integration.
 
 ### 4.2 L2 Cache
@@ -687,7 +734,7 @@ Thus, enabling L2 and main memory delays separately helped isolate the problem a
 .en(!(Stall | Freeze)), // corrected
 ```
 
-Due to operator precedence, FD continued updating whilst the PC was frozen, resulting in instructions being overwritten or duplicated.
+The incorrect expression inverted only `Stall`, rather than the entire expression. Thus, whenever `Freeze = 1`, the F/D register remained enabled whilst the PC was frozen, leading to an incorrect instruction propagation.
 
 Following the correction, all 5 test cases passed.
 
@@ -751,6 +798,8 @@ assign RemainderSigned = $signed(SrcA) % $signed(SafeSrcB);
 
 `SafeSrcB` substitutes the divisor with 1 for signed division and remainder in either exceptional case, whilst the output logic returns the result specified by RISC-V.
 
+Whilst combinational multiplication and division had simplified the  pipeline integration, the divider could potentially lengthen the critical path through Execute, which would reduce the maximum clock frequency. Instead, an iterative divider could both reduce hardware resource usage and shorten this path, only at the cost of additional execution cycles and pipeline-control logic. These trade-offs were not evaluated through synthesis.
+
 ### 5.2 Pipeline Integration
 
 A separate `MulDiv` control signal was implemented rather than expanding `ALUControl`.
@@ -784,11 +833,14 @@ assign ALUResultE = MulDivE ? MulDivResultE : ALUOutE;
 
 Initially, signed division and remainder operations incorrectly returned 1 and 0 respectively. `SafeSrcB`, `QuotientSigned` and `RemainderSigned` were not explicitly declared, resulting in implicit one-bit nets rather than 32-bit signals. This was resolved by explicitly declaring their widths:
 
+
 ```systemverilog
 logic [DATA_WIDTH-1:0] SafeSrcB;
 logic [DATA_WIDTH-1:0] QuotientSigned;
 logic [DATA_WIDTH-1:0] RemainderSigned;
 ```
+
+This was a recurrence of the implicit-net issue I encountered during Phase 1, which could have been prevented through stricter compilation checks.
 
 All 10 standalone tests passed, covering all eight instructions, signed division by zero and signed overflow.
 
@@ -810,18 +862,58 @@ Following integration, all 12 CPU tests passed, including `TestMulDiv`, the five
 [  PASSED  ] 12 tests.
 ```
 
-## 8. Personal Reflection
 
-I had initially set our internal deadlines quite tight as I wanted to explore extensions such as FPGA implementation and out-of-order execution (OoO).
+## 6. Project Management and Technical Leadership
 
-Although the workload was initially distributed relatively evenly, several tasks were not completed on schedule or required multiple iterations before integration. Throughout development up until the completion of the L2 cache, I frequently spent upwards of ten hours per day on development, integration and debugging.
+### 6.1 Project Organisation
 
-Although absorbing additional responsibilities allowed us to maintain steady progress, the uneven workload distribution was, in retrospect, certainly not sustainable.
+I established the GitHub repository, directory structure, coding conventions and development workflow.
 
-Whilst several extensions were developed, including RV32M, branch prediction, performance counters and additional RV32I instructions, it was personally quite disappointing that we did not have sufficient time to explore FPGA implementation and OoO. Much of the time initially allocated to these extensions was instead spent completing outstanding tasks and debugging the core processor.
+GitHub Projects was used to allocate tasks based on priority level, track our progress and establish internal deadlines within the team.
 
-In retrospect, I should have addressed the uneven workload distribution earlier rather than repeatedly taking on additional responsibilities.
+Development was divided into four main phases: Single-cycle, Pipeline, Cache and Extensions, with separate development branches per GitHub issue.
 
-Nevertheless, I am proud of what we developed and the technical understanding I gained throughout the project.
+| Responsibility         | Contribution                                                         |
+|------------------------|----------------------------------------------------------------------|
+| Project planning       | Milestones, deadlines and task allocation through GitHub Projects    |
+| Repository management  | Branch structure, naming conventions and pull requests               |
+| Technical coordination | Processor architecture and standardisation of module interfaces      |
+| Code review            | Reviewing implementations before integration                         |
+| System integration     | Integrating, debugging and verifying independently developed modules |
+| Documentation          | Maintaining design specifications and contribution records           |
 
-## 9. Future Improvements
+
+### 6.2 Technical Leadership
+
+After the interface inconsistencies I encountered during Phase 1, I established more detailed specifications prior to implementation in the subsequent phases.
+
+In Phase 2, I defined the pipeline stage interfaces, control encodings and pipeline register contents.
+
+In Phase 3, I established the cache architecture, along with standardising the memory interfaces.
+
+My changes were primarily aimed at allowing independently developed modules to be integrated with fewer architectural changes, whilst allowing each person to work on a separate issue.
+
+
+### 6.3 Workload Distribution
+
+Although tasks were initially distributed evenly, development dependencies and varying rates of progress within our team left some implementation work outstanding. In order to meet our deadlines, I took on additional responsibilities.
+
+Whilst progress was maintained in this way, a substantial proportion of the implementation and integration work was concentrated around one person.
+
+Looking back, I should have monitored dependencies and addressed workload imbalances earlier, rather than continuously absorbing additional responsibilities.
+
+
+## 7. Personal Reflection
+
+Initially, I approached modules individually, but developed a much stronger understanding of the processor as a complete system. Whilst undertaking the LUI redesign, I noticed how architectural decisions in an earlier phase could introduce complications down the line. Throughout this project, I developed a greater awareness of dependencies and interactions between modules.
+
+Some recurring mistakes I made included implicit-net errors and incorrect Boolean expressions. I've recognised that identifying mistakes is sometimes not enough; preventative measures should be put in place to avoid repeating them.
+
+I had initially set our internal deadlines quite tight as I wanted to explore extensions such as FPGA implementation and out-of-order execution, but I had underestimated how long integration would take and the challenges of working in a group. In future, I would delegate tasks more carefully, taking into account each team member's availability and willingness to take on additional responsibilities, rather than waiting until tasks fell behind schedule.
+
+My approach to verification also improved during the course of the project. Instead of plainly checking outputs, I began to design tests to distinguish between correct and incorrect implementations. I also learnt the importance of isolating variables when debugging, especially during the cache integration.
+## 8. Future Improvements
+
+If we had more time, I would have liked to implement our processor on an FPGA and investigate its hardware resource usage and maximum clock frequency, as well as experiment with out-of-order execution, which is used in many modern CPUs.
+
+Nonetheless, this was a very exciting project to undertake. Seeing what happens inside a basic CPU has definitely opened my eyes to the world of hardware design and SystemVerilog!
