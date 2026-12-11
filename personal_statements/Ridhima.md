@@ -113,7 +113,7 @@ A subtle but critical priority condition arose in `pipe_de`: `en` must be evalua
 
 ## 5. Phase 4: Extension — Multi-Word Cache Blocks
 
-Full write-up: [`docs/extensions/Cache-Blocks_README.md`](../docs/extensions/Cache-Blocks_README.md)
+Full write-up: [`Cache-Blocks_README.md`](https://github.com/AlfredHong2006/Team10/blob/Extensions-Cache-Blocks/Cache-Blocks_README.md)
 
 ### 5.0 Summary of Contributions
 
