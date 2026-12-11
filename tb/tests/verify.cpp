@@ -111,6 +111,14 @@ TEST_F(CpuTestbench, TestExtraAlu)
     EXPECT_EQ(top_->a0, 8);
 }
 
+TEST_F(CpuTestbench, TestShifts)
+{
+    setupTest("13_shifts");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 8);
+}
+
 // F1 never stops, so there is no single final answer to check.
 // Instead: run until all 8 lights are on (a0 = 255), then run until
 // they go out (a0 = 0). The cycle limits stop it running forever if broken.
