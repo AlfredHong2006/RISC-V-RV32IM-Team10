@@ -17,3 +17,19 @@ I used AI in this project to assist with:
 7. Splitting the workload during the assignment of different project tasks.
 
 I can attest to the fact that no AI code was blindly implemented in any work I've done. I take full responsibility for all my submitted contributions and their correctness.
+
+**Ridhima Cheepala**
+
+**Honest Declaration of AI Usage:**
+
+Dates: November 12 2026 - December 11 2026
+
+I used AI in this project to assist with:
+
+1. Understanding the existing codebase and port names across modules and stages for specific tasks.
+2. Understanding Git commands, including how to work on separate branches and how to commit my work.
+3. Troubleshooting Verilator errors and resolving issues with tests not running on my laptop.
+4. Structuring, formatting, and refining my individual README (Ridhima.md).
+5. Brainstorming ideas for a possible extension implementation, while keeping the design and implementation my own.
+
+I can attest to the fact that no AI code was blindly copied and implemented in any work I've done. I take full responsibility for all my submitted contributions.
