@@ -33,3 +33,19 @@ I used AI in this project to assist with:
 5. Brainstorming ideas for a possible extension implementation, while keeping the design and implementation my own.
 
 I can attest to the fact that no AI code was blindly copied and implemented in any work I've done. I take full responsibility for all my submitted contributions.
+
+**Ojas Joshi**
+
+**Honest Declaration of AI Usage:**
+
+Dates: November 12 2026 - December 11 2026
+
+I used AI in this project to assist with:
+
+1. In more involved, integration based tasks, I used AI to understand everyone else's implementation.
+2. To ensure shared variable fit the group convention.
+3. Debugging in the terminal; the error messages were often unknown
+4. Proofreading and formatting the README
+5. Troubleshooting Verilator errors
+
+I can attest to the fact that no AI code was blindly implemented in any work I've done. I take full responsibility for all my submitted contributions and their correctness.
