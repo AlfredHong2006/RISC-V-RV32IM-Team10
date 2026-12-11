@@ -8,7 +8,7 @@ input logic [DATA_WIDTH-1:0] instr,
 
 
     output logic RegWrite,
-    output logic [2:0]  ALUControl,
+    output logic [3:0]  ALUControl,
     output logic ALUSrc,
     output logic [2:0]  ImmSrc,     //type of instruction: 0,1,2,3,4 - I/S/B/J/U
     output logic  [1:0]ResultSrc,   //rd = ?: 00=ALUResult, 01: ReadData, 10: PC+4 

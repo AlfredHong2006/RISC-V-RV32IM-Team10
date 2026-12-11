@@ -22,7 +22,7 @@ module pipe_de #(
     input logic JumpD,
     input logic JalrD,
     input logic ALUSrcD,
-    input logic [2:0] ALUControlD,
+    input logic [3:0] ALUControlD,
     input logic [2:0] Funct3D,
     input logic MulDivD,
 
@@ -42,7 +42,7 @@ module pipe_de #(
     output logic JumpE,
     output logic JalrE,
     output logic ALUSrcE,
-    output logic [2:0] ALUControlE,
+    output logic [3:0] ALUControlE,
     output logic [2:0] Funct3E,
     output logic MulDivE
 );

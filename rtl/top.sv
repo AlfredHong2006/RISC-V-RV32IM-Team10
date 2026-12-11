@@ -34,7 +34,7 @@ module top #(
 
     logic [2:0] Funct3D;
 
-    logic [2:0]ALUControlD;
+    logic [3:0]ALUControlD;
 
     logic [1:0] ResultSrcD;
 
@@ -62,7 +62,7 @@ module top #(
     logic [4:0]Rs2E;
 
     logic [2:0] Funct3E;
-    logic [2:0]ALUControlE;
+    logic [3:0]ALUControlE;
 
     logic [1:0] ResultSrcE;
 

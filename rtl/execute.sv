@@ -10,7 +10,7 @@ module execute #(
 
     input logic JumpE,
     input logic BranchE,
-    input logic [2:0] ALUControlE,
+    input logic [3:0] ALUControlE,
     input logic ALUSrcE,
     input logic [DATA_WIDTH-1:0] RD1E, //SrcAE
     input logic [DATA_WIDTH-1:0]RD2E, //0 w/mux: SrcBE, RD2E (fowwarding..->) WriteDataE
