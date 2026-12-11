@@ -9,6 +9,12 @@ module alu #(
     output logic                   Cond
 );
 
+logic LessThanSigned;
+
+// signed less than; if the signs differ, the negative one is smaller
+// if the signs are the same, a normal unsigned compare gives the right answer
+assign LessThanSigned = (SrcA[31] != SrcB[31]) ? SrcA[31] : (SrcA < SrcB);
+
 always_comb begin
     //default prevents latches
     ALUResult = '0;
@@ -16,6 +22,10 @@ always_comb begin
     case (Funct3) //comparison for branch taken
         3'b000: Cond = (SrcA == SrcB);
         3'b001: Cond = (SrcA != SrcB);
+        3'b100: Cond = LessSigned; // blt
+        3'b101: Cond = !LessSigned; // bge 
+        3'b110: Cond = (SrcA <  SrcB); // bltu
+        3'b111: Cond = (SrcA >= SrcB); // bgeu
         default :;
     endcase
 

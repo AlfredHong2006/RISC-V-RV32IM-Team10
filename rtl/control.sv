@@ -49,7 +49,7 @@ always_comb begin
         end
     end
     7'b1100011: begin                   //B-type
-        if (funct3 == 3'b001) begin     // bne: if rs1 != rs2 - >pc = pc + imm
+        if (funct3 != 3'b010 && funct3!= 3'b011) begin     // bne: if rs1 != rs2 - >pc = pc + imm
         ImmSrc   =      2;              //B
         ALUControl =    1;
         Branch =        1; 
