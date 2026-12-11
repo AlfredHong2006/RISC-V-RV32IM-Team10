@@ -22,8 +22,8 @@ always_comb begin
     case (Funct3) //comparison for branch taken
         3'b000: Cond = (SrcA == SrcB);
         3'b001: Cond = (SrcA != SrcB);
-        3'b100: Cond = LessSigned; // blt
-        3'b101: Cond = !LessSigned; // bge 
+        3'b100: Cond = LessThanSigned; // blt
+        3'b101: Cond = !LessThanSigned; // bge 
         3'b110: Cond = (SrcA <  SrcB); // bltu
         3'b111: Cond = (SrcA >= SrcB); // bgeu
         default :;
