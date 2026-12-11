@@ -19,7 +19,7 @@ module decode_stage #(
     output logic [DATA_WIDTH-1:0]  rd2_out,
     output logic [DATA_WIDTH-1:0]  imm_out,
     output logic reg_write_out,
-    output logic [2:0] alu_control_out,
+    output logic [3:0] alu_control_out,
     output logic alu_src_out,
     output logic [1:0] result_src_out,
     output logic mem_write_out,
@@ -31,7 +31,8 @@ module decode_stage #(
     output logic [4:0] rd_out,
     output logic [2:0] funct3_out,
     output logic [DATA_WIDTH-1:0] a0,
-    output logic muldiv_out
+    output logic muldiv_out,
+    output logic alu_src_pc_out
 );
 
     logic [4:0] rs1;
@@ -62,7 +63,8 @@ module decode_stage #(
         .Branch     (branch_out),
         .Jump       (jump_out),
         .Jalr       (jalr_out),
-        .MulDiv     (muldiv_out)
+        .MulDiv     (muldiv_out),
+        .ALUSrcPC   (alu_src_pc_out)
     );
 
     // instantiating register file

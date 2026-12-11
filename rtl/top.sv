@@ -34,7 +34,7 @@ module top #(
 
     logic [2:0] Funct3D;
 
-    logic [2:0]ALUControlD;
+    logic [3:0]ALUControlD;
 
     logic [1:0] ResultSrcD;
 
@@ -45,6 +45,7 @@ module top #(
     logic JalrD;
     logic ALUSrcD;
     logic MulDivD;
+    logic ALUSrcPCD;
 
     //E
 
@@ -62,7 +63,7 @@ module top #(
     logic [4:0]Rs2E;
 
     logic [2:0] Funct3E;
-    logic [2:0]ALUControlE;
+    logic [3:0]ALUControlE;
 
     logic [1:0] ResultSrcE;
 
@@ -74,6 +75,7 @@ module top #(
     logic ALUSrcE;
     logic PCSrcE;
     logic MulDivE;
+    logic ALUSrcPCE;
 
     //M
 
@@ -151,8 +153,8 @@ decode_stage decode_stage(
     .rd_out(RdD),
     .funct3_out(Funct3D),
     .a0(a0),
-    .muldiv_out(MulDivD)
-
+    .muldiv_out(MulDivD),
+    .alu_src_pc_out(ALUSrcPCD)
 
 );
 
@@ -175,8 +177,8 @@ execute execute(
     .WriteDataE(WriteDataE),
     .PCTargetE(PCTargetE),
     .PCSrcE(PCSrcE),
-    .MulDivE(MulDivE)
-
+    .MulDivE(MulDivE),
+    .ALUSrcPCE(ALUSrcPCE)
 
 );
 
@@ -277,6 +279,7 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUControlD(ALUControlD),
     .Funct3D(Funct3D),
     .MulDivD(MulDivD),
+    .ALUSrcPCD(ALUSrcPCD),
 
     .PCE(PCE),
     .PCPlus4E(PCPlus4E),
@@ -295,7 +298,8 @@ pipe_de pipe_de(//E Entry Flush, and on stall: D is held not executed.
     .ALUSrcE(ALUSrcE),
     .ALUControlE(ALUControlE),
     .Funct3E(Funct3E),
-    .MulDivE(MulDivE)
+    .MulDivE(MulDivE),
+    .ALUSrcPCE(ALUSrcPCE)
 
 );
 
