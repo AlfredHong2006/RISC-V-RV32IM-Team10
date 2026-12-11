@@ -23,6 +23,7 @@ module execute #(
     input logic [DATA_WIDTH-1:0]ALUResultM,
     input logic [DATA_WIDTH-1:0]ResultW,
     input logic MulDivE,
+    input logic ALUSrcPCE,
 
     output logic [DATA_WIDTH-1:0]ALUResultE,
     output logic [DATA_WIDTH-1:0]WriteDataE,
@@ -41,12 +42,16 @@ assign PCSrcE = JumpE | (BranchE & CondE);
 always_comb begin //Forward MuxA
     SrcAE =  0;
 
-    case (ForwardAE)
-    2'b00: SrcAE = RD1E;
-    2'b01: SrcAE = ResultW;
-    2'b10: SrcAE = ALUResultM; 
-    default:;
-    endcase
+    if (ALUSrcPCE) begin
+        SrcAE = PCE;
+    end else begin
+        case (ForwardAE)
+        2'b00: SrcAE = RD1E;
+        2'b01: SrcAE = ResultW;
+        2'b10: SrcAE = ALUResultM; 
+        default:;
+        endcase
+    end
 end
 
 always_comb begin //Forward MuxB
