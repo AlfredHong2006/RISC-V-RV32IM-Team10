@@ -807,14 +807,14 @@ assign LessThanSigned = (SrcA[31] != SrcB[31]) ? SrcA[31] : (SrcA < SrcB);
 
 ---
 
+**Note:** I used Powerpoint slides to make many of the images in this document, so there might be slight misplacements of arrows etc.
+
 ## 11. Lessons Learned & Future Work
 
 ### What I Learnt
-- **Measure before optimising.** The counters showed branches and load-use stalls each cost about 15% of PDF's run time and the cache under 8%, which made choosing the next extension a data-driven decision.
 - **Plan in the README first.** Writing the design and expected results before the code meant I knew what each module had to do and how to test it.
 - **Stalls, flushes and freezes interact.** My hardest bugs were at those boundaries: an event counted again during a freeze, a bubble carrying stale prediction bits, a store writing L2 on every frozen cycle.
-- **Test at two levels.** Unit testbenches proved each module's rules; the CPU-level cycle balance caught integration bugs that no unit test could.
-- **Lint before pushing.** One unchecked push cost a teammate time.
+- **Test at two levels.** Unit testbenches proved each module's rules; the CPU-level cycle balance caught integration bugs that the unit tests couldn't.
 
 ### What Went Wrong
 - I started the extensions late, so the instruction cache I had planned was dropped.
@@ -823,7 +823,6 @@ assign LessThanSigned = (SrcA[31] != SrcB[31]) ? SrcA[31] : (SrcA < SrcB);
 
 ### If I Had More Time
 - **Static vs dynamic comparison** across every program, and a sweep of BTB size and RAS depth.
-- **Global history (gshare)** to predict branches like the LFSR's that depend on other branches.
 - **Reduce load-use stalls**, now the biggest loss on PDF.
 - **Instruction cache with a next-line prefetcher**, and an L2 that returns whole blocks so multi-word L1 blocks reduce cycles, not just misses.
 
