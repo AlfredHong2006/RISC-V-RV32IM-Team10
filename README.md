@@ -243,7 +243,7 @@ The following tables summarise each team member's contributions throughout the p
 | Code review and PR integration | +++ | | | |
 | Development coordination | +++ | ++ | | |
 | Final integration | +++ | +++ | + | |
-| Project README and contribution tables | | | +++ | |
+| Project README and contribution tables | ++ | | +++ | |
 
 Each team member wrote their own personal statement.
 
