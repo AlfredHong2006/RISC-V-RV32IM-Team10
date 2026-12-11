@@ -550,9 +550,158 @@ The register file still used `posedge` as Pravallika's falling-edge modification
 **All 5/5 reference programs passed without NOP insertion** ([`8c74c2a`](https://github.com/AlfredHong2006/Team10/commit/8c74c2a)).
 
 ## 4. Cache Hierarchy
+
+### 4.0 Summary of Contributions
+
+| Contribution | Files | Commits |
+|--------------|-------|---------|
+| Cache architecture, design specification and interface standardisation | `docs/cache-spec.md` | [ea25862](https://github.com/AlfredHong2006/Team10/commit/ea25862), [2183733](https://github.com/AlfredHong2006/Team10/commit/2183733) |
+| Extended data memory to support word writes | `rtl/datamem.sv` | [3cdaf1a](https://github.com/AlfredHong2006/Team10/commit/3cdaf1a) |
+| Parameterised main memory latency and unit testing | `rtl/main_memory.sv`, `tb/tests/main_memory_tb.cpp` | [1dcb0ae](https://github.com/AlfredHong2006/Team10/commit/1dcb0ae) |
+| Memory stage redesign: byte selection, byte merging and memory request logic | `rtl/memory.sv`, `rtl/top.sv` | [d895371](https://github.com/AlfredHong2006/Team10/commit/d895371) |
+| 16 KB two-way set-associative L2 cache | `rtl/L2_cache.sv` | [7934f20](https://github.com/AlfredHong2006/Team10/commit/7934f20) |
+| Cache storage debugging and reset logic corrections | `rtl/cache_storage.sv` | [3c956c9](https://github.com/AlfredHong2006/Team10/commit/3c956c9), [9c202d5](https://github.com/AlfredHong2006/Team10/commit/9c202d5) |
+| L2 cache unit testing | `tb/tests/L2_cache_tb.cpp` | [338577d](https://github.com/AlfredHong2006/Team10/commit/338577d) |
+| Cache hierarchy integration, pipeline freeze and system verification | `rtl/memory.sv`, `rtl/top.sv`, `rtl/hazard.sv`, `rtl/cache_ctrl.sv` | [65741d5](https://github.com/AlfredHong2006/Team10/commit/65741d5), [5251726](https://github.com/AlfredHong2006/Team10/commit/5251726), [d20f825](https://github.com/AlfredHong2006/Team10/commit/d20f825) |
+
 ### 4.1 Architectural Decisions and Trade-offs
+
+The following architecture was decided upon:
+
+| Design decision | Choice | Justification |
+|-----------------|--------|---------------|
+| Hierarchy | L1 & L2 | Allows blocks no longer present in L1 to remain accessible at a lower latency than main memory |
+| Associativity | Two-way | Reduces conflict misses without significant additional complexity |
+| L1 capacity | 4 KB | Meets the project requirements |
+| L2 capacity | 16 KB | Provides greater storage capacity than L1 |
+| Block size | One word | Simplifies allocation without requiring multiple word transfers |
+| Replacement policy | LRU | Retains the most recently accessed blocks |
+| Write policy | Write-through | Avoids dirty bits and write-back logic upon eviction |
+| Allocation policy | Write-allocate | Allows subsequent loads to benefit from previous stores |
+| Inclusion policy | Non-inclusive | L2 evictions do not require invalidation of L1 |
+| Additional read latency | L1: 0, L2: 2, Main Memory: 4 cycles | Models the different access latencies within the hierarchy |
+
+Write-through was chosen over write-back to simplify the design, ensuring that main memory remains up to date without requiring dirty bits or additional eviction logic.
+
+The interface (`Req`, `WE`, `A`, `WD`, `RD`, `Ready`) was also standardised across each level of the hierarchy, allowing incremental integration.
+
 ### 4.2 L2 Cache
+
+I implemented a 16 KB L2 cache using Pravallika's parameterised `cache_storage.sv`, allowing the same storage module to be reused for both L1 and L2.
+
+```systemverilog
+assign ReplaceWay = !V0 ? 1'b0: (!V1 ?1'b1: U); //Way0 empty -> 0, else Way1 empty -> 1, Else use U and kick LRU
+
+assign Alloc = Req&& !Hit && MemReady; //MM word arrived, and miss -> Allocate
+assign StorageWE = WE || Alloc;
+assign Way = Hit? Hit1: ReplaceWay; // hit updates the line & miss replaces.
+assign WData = WE? WD: MemRD; // store writes own - fill writes Main Memory
+
+assign UWE = (HitReady || Alloc || WE) ;//WE: Update
+assign UNext = !Way; // Other way becomes LRU
+```
+
+- Invalid ways are prioritised before evicting the LRU block.
+- `Way` selects the existing block on a hit, or the replacement block on a miss.
+- Writes take priority over simultaneous fills to prevent stale data from being allocated.
+- Initially, I misunderstood LRU as FIFO. Updating `U` on read hits, rather than only on allocation, ensures that replacement is based on access order rather than insertion order.
+
+A Verilator limitation prevented non-blocking assignments to arrays within reset loops. Thus, I converted the valid and LRU bits into packed vectors, allowing them to be reset directly.
+
+```systemverilog
+cV0 <= '0;
+cV1 <= '0;
+cU <= '0;
+```
+
 ### 4.3 Main Memory and Latency Modelling
+
+As our existing data memory had asynchronous reads, I introduced a parameterised delay counter to model main memory latency and demonstrate the benefit of the cache hierarchy.
+
+```systemverilog
+logic [7:0] Counter;
+assign Ready = Req && (Counter == N_DELAY); // ready = 1 if both true
+
+always_ff @ (posedge clk)begin
+    if (Ready || !Req || rst)
+    Counter <=8'd0; //if rst: CPU reset, !Req: no read ask so nothing to count, Ready: Read has finished.
+    else Counter <= Counter + 8'd1; //waiting -> Count
+end
+```
+
+The counter resets on 3 conditions:
+1. The CPU is reset.
+2. The read has been completed.
+3. There is no outstanding request.
+
+L2 takes a similar approach: 2 additional cycles on an L2 hit and 4 additional cycles on main memory access (in the case of a miss in both L1 and L2).
+
+### 4.4 Memory Stage Redesign
+
+As both caches store whole words, byte handling was moved into `memory.sv`.
+
+- `sb`: replaces the corresponding byte whilst retaining the other 3 bytes.
+
+```systemverilog
+2'b01: StoredWord = {Word[31:16], WriteDataM[7:0], Word[7:0]};
+```
+
+- `lbu`: selects and zero-extends the corresponding byte.
+
+Thus, we extended `datamem.sv` to support 4-byte writes.
+
+```systemverilog
+assign MemReqM = MemWriteM | (ResultSrcM == 2'b01); //Load: 2'b01 or store
+```
+
+`MemReqM` ensures that only load and store instructions trigger memory requests.
+
+### 4.5 Pipeline Freeze and Integration
+
+`Freeze` was introduced via the Hazard Unit:
+
+```systemverilog
+assign Freeze = MemStall;
+```
+
+Unlike a load-use stall, a cache miss freezes the PC and all four pipeline registers.
+
+```systemverilog
+.clr(Flush & !Freeze), // prevents branch flushes from clearing FD whilst frozen
+```
+
+Integration with no additional latency resulted in 5/5 tests passing. However, the introduction of latency reduced this to 3/5.
+
+Thus, enabling L2 and main memory delays separately helped isolate the problem and identify an error which would otherwise have been difficult to spot.
+
+| L2 delay | Main memory delay | PDF result |
+|----------|-------------------|------------|
+| 0 | 0 | 15363 |
+| 2 | 0 | 15350 |
+| 0 | 4 | 14770 |
+| 2 | 4 | 14760 |
+| 2 (after fix) | 4 (after fix) | 15363 |
+
+```systemverilog
+.en(!Stall | Freeze),   // incorrect
+.en(!(Stall | Freeze)), // corrected
+```
+
+Due to operator precedence, FD continued updating whilst the PC was frozen, resulting in instructions being overwritten or duplicated.
+
+Following the correction, all 5 test cases passed.
+
+### 4.6 Verification
+
+| Testbench | Tests | Result |
+|-----------|-------|--------|
+| `main_memory_tb.cpp` | Read latency, no request, reset during request | 3/3 |
+| `L2_cache_tb.cpp` | Miss followed by hit, write-through, LRU | 3/3 |
+| `verify.cpp` | Reference programs with additional latency | 5/5 |
+
+To differentiate between LRU and FIFO, 3 addresses were used (`0x0000`, `0x2000`, `0x4000`) with the same set index but different tags.
+
+By accessing `0x0000` again before allocating `0x4000`, `0x2000` should be evicted under LRU, whereas FIFO would evict `0x0000`.
 ### 4.4 Word Writes and Byte Handling
 ### 4.5 Pipeline Freeze Mechanism
 ### 4.6 Cache Integration and Debugging
