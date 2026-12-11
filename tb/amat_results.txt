@@ -1,0 +1,20 @@
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from CpuTestbench
+[ RUN      ] CpuTestbench.TemporalLocality
+Rom load
+AMAT: 1.44444 cycles
+[       OK ] CpuTestbench.TemporalLocality (94 ms)
+[ RUN      ] CpuTestbench.L1ConflictMisses
+Rom load
+AMAT: 3.66667 cycles
+[       OK ] CpuTestbench.L1ConflictMisses (31 ms)
+[ RUN      ] CpuTestbench.L1L2ConflictMisses
+Rom load
+AMAT: 5 cycles
+[       OK ] CpuTestbench.L1L2ConflictMisses (24 ms)
+[----------] 3 tests from CpuTestbench (150 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (150 ms total)
+[  PASSED  ] 3 tests.
