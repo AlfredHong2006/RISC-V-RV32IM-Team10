@@ -129,13 +129,7 @@ All five reference programs passed on the single-cycle CPU, including PDF, with 
 7. Provide evidence of F1 running in `tb/` (for example a video).
 8. Provide an option in the build script to run F1.
 
-> **Diagram to add (program flowchart):** main flow down the middle, subroutines as separate boxes on the right joined by `jal` (call) and `jalr` (return) arrows.
->
-> Main flow: "main: s1 = 1 (LFSR seed), t1 = 255" → "restart: a0 = 0 (all off)" → "lights: a2 = STEP_DELAY" → call **delay** → "a0 = 2·a0 + 1 (next light on)" → diamond "a0 = 255?" (no → back to "lights"; yes ↓) → call **random** → "a2 = 4·s1 + STEP_DELAY (random hold)" → call **delay** → "a0 = 0 (all lights out)" → "a2 = OFF_DELAY" → call **delay** → back to "restart".
->
-> Subroutine boxes: **delay** = "a2 = a2 − 1" with a loop arrow "until a2 = 0", then return. **random** = the 6 LFSR steps from 3.4 (read Q7, read Q3, XOR, shift, truncate, feed back), then return.
->
-> Label each block with the subsection that explains it (3.2 to 3.5).
+![F1 program flowchart](images/01_f1_flowchart.png)
 
 ### 3.2 Start and Trigger
 *Requirements 4 & 5:*
@@ -272,7 +266,7 @@ Without anything to handle these cases the pipelined CPU could compute wrong ans
 | Control hazard | **Fetching from the wrong path** | a taken `bne t0, t1, loop` |
 | Memory stall | **Waiting on memory** | `lbu` from an address not yet in the cache |
 
-> **Diagram to add:** the 5-stage pipeline with the hazard unit underneath: `ForwardAE/BE` into Execute, `Stall` into PC and FD, `Flush` into FD and DE, `Freeze` into every pipeline register.
+![Hazard unit and pipeline](images/02_hazard_unit.png)
 
 ### 4.2 Forwarding
 If the instruction in execute reads a register that the instruction in memory or writeback is about to write, the newer value goes straight to the ALU input instead of the old value from the register file:
@@ -344,7 +338,7 @@ The cache follows Alfred's spec: 4 KB, 2-way set-associative, one 32-bit word pe
 
 512 sets × 2 ways × 4 bytes = 4 KB.
 
-> **Diagram to add:** the address split above, and `Memory stage ↔ cache_ctrl ↔ cache_storage`, with L2 underneath and `MemStall` going to the hazard unit.
+![L1 data cache address split and connections](images/03_cache_l1.png)
 
 ### 5.2 A Combinational Controller
 The controller has **no state register**. On a miss, `MemStall` freezes the pipeline, so the EM register keeps presenting the same address and data every cycle until L2 answers. The request itself holds the state, which removes a whole FSM.
@@ -362,7 +356,7 @@ assign L2WE     = Req && WE && Ready;  // only once the access completes
 - **`L2WE` is gated by `Ready`.** Without the gate, a store miss would write to L2 on every stalled cycle while the request is in flight. With it, L2 is written exactly once.
 - **Write-allocate.** On a store miss the word is written into L1 as well as L2, so a following load of the same address hits.
 
-> **Diagram to add (store-miss timing waveform):** rows `clk`, `Req`, `WE`, `Hit`, `L2Ready`, `MemStall`, `L2WE`, and "pipeline" (frozen/moving), over about 5 cycles. A store reaches the memory stage in cycle 1: `Req` = `WE` = 1, `Hit` = 0, so `MemStall` goes high and the pipeline is frozen. `L2Ready` stays 0 for cycles 1 to 3, then pulses high in cycle 4. In cycle 4 `MemStall` drops, `L2WE` is high for **that one cycle only**, and the word is written into L1. In cycle 5 the pipeline moves on. Mark with a dashed line where `L2WE` *would* have been high every cycle without the `Ready` gate.
+![Store miss timing](images/04_cache_store_miss.png)
 
 ### 5.3 Replacement and LRU
 
@@ -504,7 +498,7 @@ All counters are 32-bit, reset to 0 and are output ports of `top.sv`, so the tes
 - **L2 misses use main memory's `Ready` pulse.** I added an `L2Miss` output to `memory.sv` from the one-cycle pulse main memory gives per request.
 - **Count in Execute.** Branches are resolved there and the hazard signals already exist there. `pipe_de` clears every control signal on `clr`, and every real instruction sets at least one of `RegWrite`, `MemWrite`, `Branch` or `Jump`, so no extra valid bit has to travel down the pipeline.
 
-> **Diagram to add (design):** the 5-stage pipeline drawn faintly at the top, with arrows *tapping off* existing signals into one `perf_counts` box below: `RegWriteE`, `MemWriteE`, `BranchE`, `JumpE`, `PCSrcE` from execute; `MemWriteM`, `ResultSrcM`, `MemStall` from memory; `Flush`, `Stall`, `Freeze` from the hazard unit; `L2Miss` from `memory.sv`. Inside the box, show a few event gates (e.g. `Flush` AND `!Freeze` → `FlushEvt`) feeding 32-bit counter registers, and the `MemStallPrev` flip-flop next to the `cache_misses` counter. The 10 counter outputs leave the box towards the testbench. **No arrow goes back into the CPU**: that shows it can't change how a program runs.
+![Performance counters taps](images/05_perf_counters.png)
 
 Each event is a one-line `assign`, and one `always_ff` block adds 1 to every counter whose event is true:
 
@@ -575,7 +569,7 @@ end
 | `10_lfsr` | 952 | 699 | 73.4% | 762 | 1 | 99.9% | 1 | 0% |
 | `f1` | 824 | 815 | 98.9% | 0 | 0 | n/a | 0 | n/a |
 
-> **Diagram to add:** a stacked bar splitting PDF's 203,160 cycles into useful instructions (124,709, 61.4%), flushes (15,879 × 2 = 31,758, 15.6%), load-use stalls (30,981, 15.2%) and cache freeze (15,712, 7.7%), next to the same bar after the branch predictor (section 9.9).
+![PDF cycle breakdown before and after the branch predictor](images/06_pdf_cycles_before_after.png)
 
 **What the results show:**
 - **Most branches are taken.** In every program with a loop, over 70% of branches and jumps are taken, but the pipeline always fetches PC+4, which is effectively predicting "not taken" every time. Flushes cost 1,630 of F1's 3,283 cycles, about half. This is why I built a branch predictor next.
@@ -611,7 +605,7 @@ The base CPU always fetches PC+4 and only resolves a branch in execute, so it is
 | 01 | Weakly not taken | Not taken | 10 | 00 |
 | 00 | Strongly not taken | Not taken | 01 | 00 |
 
-> **Diagram to add (2-bit counter state diagram):** four circles in a row: 00 strongly not taken, 01 weakly not taken, 10 weakly taken, 11 strongly taken. "T" (taken) arrows move one step right, "NT" (not taken) arrows move one step left, with self-loops "T" on 11 and "NT" on 00. Shade 10 and 11 as "predict taken". Mark a new BTB entry starting at 10.
+![2-bit saturating counter](images/07_counter_2bit.png)
 
 **Branch target buffer (BTB).** In Fetch the instruction hasn't been decoded, so the CPU doesn't know whether it is a branch or where it goes. Lecture 11 introduces the BTB: a table of branch instructions storing each one's destination and what it did most recently. My BTB is exactly that, with the history widened to the 2-bit counter above.
 
@@ -631,7 +625,7 @@ Both are caught in execute and fixed with the same flush as before, so a wrong p
 | `rtl/branch_predictor.sv` | Combines BTB and RAS into one prediction in Fetch, checks it in Execute, and trains both |
 | `fetch.sv`, `pipe_fd.sv`, `pipe_de.sv`, `hazard.sv`, `top.sv` | Use the prediction, carry it down the pipeline, flush on a mispredict |
 
-> **Diagram to add:** Fetch with `PCF` going into the BTB and RAS; a 3-way mux choosing `PCCorrectE` / `PredTargetF` / `PCPlus4F`; `PredTaken`, `PredTarget` and `RasSp` travelling through FD and DE; Execute sending `MispredictE` back to the mux, the hazard unit and the BTB update.
+![Branch predictor block diagram](images/08_bp_block_diagram.png)
 
 ### 9.4 Branch Target Buffer
 **Purpose:** given only the PC in Fetch, say whether this instruction is a known branch or jump, which way to guess, and where it goes.
@@ -651,7 +645,7 @@ Both are caught in execute and fixed with the same flush as before, so a wrong p
 - `PC[5:2]` is the index (16 entries need 4 bits). These are the lowest bits that change from one instruction to the next.
 - `PC[31:6]` is the tag. Index and tag together identify exactly one instruction, so a different branch with the same index can't falsely hit.
 
-> **Diagram to add (BTB lookup):** a 32-bit PC drawn as three coloured boxes `[31:6] tag | [5:2] index | [1:0] 00`. The index arrow points to one row of a 16-row table with columns valid, tag, target, ctr, type. A comparator checks the stored tag against `PC[31:6]` and ANDs it with `valid` to give `HitF`; next to it, `ctr[1]` gives the direction and `target` gives where to go.
+![BTB lookup](images/09_btb_lookup.png)
 
 **What a hit means.** Entries are only created for branches and jumps that were taken, so a hit tells Fetch, before the instruction is decoded, that it is a branch or jump, which way to guess (`ctr[1]`) and where it goes. A miss fetches PC+4 as before, which is usually right for a branch that has never been taken. The lookup is combinational, like `insmem`, so the result is ready in the same cycle.
 
@@ -691,7 +685,7 @@ end
 
 Push and pop only happen when Fetch actually advances (not stalled, frozen or about to be flushed).
 
-> **Diagram to add (RAS snapshots):** the 4-slot stack drawn three times side by side, using `9_nested_call`. (1) `main` calls `outer`: the return address into `main` is pushed and `sp` points at it. (2) `outer` calls `inner`: the return address into `outer` is pushed on top, `sp` moves up. (3) `inner` returns: the top is popped and used as the target, `sp` moves back down (the old value is still in the slot but above `sp`). Label each arrow "push PC+4" or "pop → target".
+![Return address stack snapshots](images/10_ras_stack.png)
 
 ### 9.6 Prediction, Mispredict Detection and Integration
 **Making the prediction.** On a BTB hit, the entry's type decides the guess: a branch follows its counter, a jump or call is always taken (a call also pushes PC+4 onto the RAS), and a return takes its target from the top of the RAS instead of the BTB:
