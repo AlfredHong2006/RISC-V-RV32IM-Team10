@@ -20,9 +20,14 @@ always_comb begin
     endcase
 
     case (ALUControl) //what to compute
-        3'b000: ALUResult = SrcA + SrcB; //addi
-        3'b001: ALUResult = SrcA - SrcB; //bne comparison
-        3'b111: ALUResult = SrcB; //pass srcb
+        3'b000: ALUResult = SrcA + SrcB;                              //addi
+        3'b001: ALUResult = SrcA - SrcB;                              //bne comparison
+        3'b010: ALUResult = SrcA & SrcB;                              // and, andi
+        3'b011: ALUResult = SrcA | SrcB;                              // or, ori
+        3'b100: ALUResult = SrcA ^ SrcB;                              // xor, xori
+        3'b101: ALUResult = {31'b0, $signed(SrcA) < $signed(SrcB)};   // slt, slti
+        3'b110: ALUResult = {31'b0, SrcA < SrcB};                     // sltu, sltiu
+        3'b111: ALUResult = SrcB;                                     //pass srcb
         default: ;
     endcase
 end
