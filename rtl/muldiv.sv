@@ -8,8 +8,10 @@ module muldiv #(
 );
 
 logic [DATA_WIDTH*2-1:0] Result_SS;
+/* verilator lint_off UNUSED */
 logic [DATA_WIDTH*2-1:0] Result_SU;
 logic [DATA_WIDTH*2-1:0] Result_UU;
+/* verilator lint_on UNUSED */
 
 assign Result_SS = {{DATA_WIDTH{SrcA[DATA_WIDTH-1]}}, SrcA}*{{DATA_WIDTH{SrcB[DATA_WIDTH-1]}}, SrcB};
 assign Result_SU = {{DATA_WIDTH{SrcA[DATA_WIDTH-1]}}, SrcA} * {{DATA_WIDTH{1'b0}},SrcB};
