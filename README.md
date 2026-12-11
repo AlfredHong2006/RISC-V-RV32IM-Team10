@@ -1,3 +1,18 @@
+## Team Members and Individual Statements
+
+| **Name** | **CID** | **Individual Statement** |
+|---|---|---|
+| Alfred Hong | TBC | [Alfred's Statement](personal_statements/Alfred.md) |
+| Ojas | TBC | [Ojas's Statement](personal_statements/Ojas.md) |
+| Pravallika Chittapragada | TBC | [Pravallika's Statement](personal_statements/Pravallika.md) |
+| Ridhima Cheepala | TBC | [Ridhima's Statement](personal_statements/Ridhima.md) |
+
+## Additional Documentation
+
+- [RV32M Multiplication and Division Extension](https://github.com/AlfredHong2006/Team10/tree/Extensions-MulDiv)
+- [AMAT Experiment](https://github.com/AlfredHong2006/Team10/tree/Extensions-AMAT-Experiment)
+- [AI Usage Declaration](AI_USAGE.md)
+
 ## Individual Contributions
 
 The following tables summarise each team member's contributions throughout the project.
@@ -75,7 +90,7 @@ The following tables summarise each team member's contributions throughout the p
 | Performance counters module | | +++ | | |
 | Performance counter integration | | +++ | | |
 | Performance-counter correctness tests | | +++ | | |
-| AMAT experiment: effect of main-memory latency | +++ | | | |
+| AMAT experiment: temporal locality and cache conflict misses | +++ | | | |
 | CPU performance measurement across all test programs | | +++ | | |
 | Branch target buffer with 2-bit saturating counters | | +++ | | |
 | Return-address stack with mispredict recovery | | +++ | | |
@@ -118,6 +133,7 @@ The following tables summarise each team member's contributions throughout the p
 | F1 testbench | | +++ | | |
 | F1 and PDF Vbuddy demonstrations | | + | +++ | |
 | System-level verification | +++ | +++ | ++ | + |
+| AMAT assembly workloads and testbench | +++ | | | |
 
 ### Project Management and Documentation
 
@@ -131,10 +147,3 @@ The following tables summarise each team member's contributions throughout the p
 
 The contribution indicators describe involvement in individual
 tasks and are not numerical measures of overall workload.
-
-### Individual Contribution and Reflection Statements
-
-- [Alfred Hong](personal_statements/Alfred.md)
-- [Ojas](personal_statements/Ojas.md)
-- [Pravallika Chittapragada](personal_statements/Pravallika.md)
-- [Ridhima Cheepala](personal_statements/Ridhima.md)
