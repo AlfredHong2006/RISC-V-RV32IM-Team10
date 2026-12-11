@@ -69,7 +69,6 @@ The following tables summarise each team member's contributions throughout the p
 | :--- | :---: | :---: | :---: | :---: |
 | RV32M arithmetic unit | +++ | | | |
 | RV32M pipeline integration | +++ | | | |
-| Performance counters | | +++ | | |
 | Performance counters module | | +++ | | |
 | Performance counter integration | | +++ | | |
 | CPU performance measurement across all test programs | | +++ | | |
