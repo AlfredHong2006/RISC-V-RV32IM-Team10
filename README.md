@@ -74,7 +74,7 @@ The following tables summarise each team member's contributions throughout the p
 | RV32M load-use hazard verification | +++ | | | |
 | Performance counters module | | +++ | | |
 | Performance counter integration | | +++ | | |
-| Performance-counter correctness tests | +++ | | | |
+| Performance-counter correctness tests | | +++ | | |
 | AMAT experiment: effect of main-memory latency | +++ | | | |
 | CPU performance measurement across all test programs | | +++ | | |
 | Branch target buffer with 2-bit saturating counters | | +++ | | |
@@ -86,7 +86,9 @@ The following tables summarise each team member's contributions throughout the p
 | Additional store instructions | | | +++ | |
 | Memory stage integration | | | +++ | |
 | Assembly tests for new instructions | | | +++ | |
-| RV32I branch instructions | | +++ | | |
+| RV32I branch decode | | +++ | | |
+| Signed and unsigned branch comparison in ALU | | +++ | | |
+| Branch instruction assembly test and CPU test | | +++ | | |
 
 *Work developed on separate extension branches. Final integration and verification status must be confirmed separately.*
 
@@ -95,6 +97,7 @@ The following tables summarise each team member's contributions throughout the p
 | Task | Alfred | Ojas | Pravallika | Ridhima |
 | :--- | :---: | :---: | :---: | :---: |
 | Lab 4 unit testbenches | + | | | +++ |
+| Makefile | | +++ | | |
 | Control unit testbench | | | | +++ |
 | Execute stage testbench | +++ | | | |
 | Hazard unit testbench | | +++ | | |
@@ -105,7 +108,12 @@ The following tables summarise each team member's contributions throughout the p
 | Main memory testbench | +++ | | | |
 | RV32M unit testbench | +++ | | | |
 | RV32M CPU integration test | +++ | | | |
-| Additional assembly tests | | +++ | + | |
+| Brief test programs in verify.cpp | | +++ | | + |
+| Edge-case assembly tests | | +++ | | |
+| Branch target buffer testbench | | +++ | | |
+| Return-address stack testbench | | +++ | | |
+| Performance counter unit testbench | | +++ | | |
+| CPU-level counter checks in verify.cpp | | +++ | | |
 | F1 assembly program | | +++ | | |
 | F1 testbench | | +++ | | |
 | F1 and PDF Vbuddy demonstrations | | + | +++ | |
