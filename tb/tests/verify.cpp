@@ -248,6 +248,22 @@ TEST_F(CpuTestbench, TestF1Lights)
 
 }
 
+TEST_F(CpuTestbench, TestBranches)
+{
+    setupTest("branches");
+    initSimulation();
+
+    int cycles = 0;
+    while (top_->a0 != 10 && cycles < CYCLES)
+    {
+        runSimulation(1);
+        cycles++;
+    }
+
+    EXPECT_EQ(top_->a0, 10);
+    checkCounters("branches", top_, cycles);
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);
