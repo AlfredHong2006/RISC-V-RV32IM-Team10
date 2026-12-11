@@ -139,7 +139,6 @@ Byte selection was moved into `memory.sv` in the cache stage, so the `word` inpu
 
 All 4 tests pass.
 
-<!-- TODO: screenshot of the datamem_tb pass output -->
 
 ---
 
@@ -170,7 +169,6 @@ if (cycle >= kWarmupCycles &&
 
 While doing this I noticed the display loop in `pdf.s` stopped at index 255, so the last bin was never output. I changed the limit to 256 so that all 256 bins are plotted (in the same commit).
 
-<!-- TODO: embed the PDF video or screenshot for gaussian / noisy / triangle -->
 
 ### 4.2 F1 Lights
 The F1 testbench drives the Vbuddy LED bar from `a0`, using Ojas's F1 assembly. It only updates the bar when `a0` changes, and slows the clock with `usleep` so the light sequence is visible:
@@ -355,7 +353,6 @@ always_ff @(posedge clk) begin
 
 All 5 tests pass.
 
-<!-- TODO: screenshot of the cache_storage_tb pass output -->
 
 ---
 
@@ -450,7 +447,6 @@ Each program sets `a0` to the check number before each check, so if a check fail
 
 All 14 CPU tests pass on `RV32I-Memory`, including PDF and F1, and both programs also pass on the final `main`.
 
-<!-- TODO: screenshot of ./doit.sh -->
 
 ### 7.6 Limitations
 Misaligned halfword and word accesses are not supported.
@@ -574,7 +570,6 @@ I picked values where a wrong design would give a different answer, for example 
 
 All 16 CPU tests pass on `RV32I-ALU-Extension`, including PDF and F1, and all four programs also pass on the final `main`.
 
-<!-- TODO: screenshot of ./doit.sh -->
 
 ---
 
@@ -584,7 +579,6 @@ All 16 CPU tests pass on `RV32I-ALU-Extension`, including PDF and F1, and all fo
 | :--- | :--- |
 | My ALU, shift and `auipc` work combined on one branch before the final merge | `RV32I-ALU-Extension` (ends at [b9a465a](https://github.com/AlfredHong2006/Team10/commit/b9a465a)) |
 | Pull requests I merged | [5e46251](https://github.com/AlfredHong2006/Team10/commit/5e46251) (#17, datamem), [26287b0](https://github.com/AlfredHong2006/Team10/commit/26287b0) (#50, EX/MEM and MEM/WB registers), [77b3a1f](https://github.com/AlfredHong2006/Team10/commit/77b3a1f) (#78, F1 on Vbuddy) |
-| Project README and contribution tables | <!-- TODO: add once committed --> |
 
 ### 9.1 Integration
 Ojas did the final integration. He merged the RV32I extensions and the AMAT experiment into an `RV32I` branch, fixed the `top.sv` port list, and merged it into `main`.
@@ -609,14 +603,12 @@ I wrote most of the final documentation: the project README (what we built, wher
 ### What I Learnt
 - **SystemVerilog**: I've become comfortable writing code in SystemVerilog and debugging designs.
 - **GitHub**: I've learnt how to use GitHub to collaborate with others, for example, working on separate branches and merging into your local branch often helps prevent conflicts.
-<!-- Ideas to choose from: keep only the ones that are true for you, in your own words -->
 - **Writing tests first**: for the load and store extension, my tests failed before the implementation and passed after, which showed that they could actually catch a missing instruction.
 - **Choosing test values**: a test is only useful if a wrong design would give a different answer, which is why I used -1 and 1, and `0x80000000`, in my tests.
 - **Readable code is easier to get right**: rewriting the cache storage as separate arrays made it easier to read, and it also got rid of the bit-range mistakes.
 - **Working on shared files**: `control.sv`, `alu.sv` and `top.sv` were edited by several people, so keeping existing codes and signals the same and only adding new ones made merging much easier.
 
 ### If I Had More Time
-<!-- Ideas to choose from: pick two or three -->
 - **Misaligned accesses:** raise an exception for a misaligned `lh` or `lw`, or split it into two cache accesses. I would start with the exception, since splitting needs the Memory stage to stall for a second access.
 - **One place for byte handling:** remove the unused byte mode in `datamem`, so `memory.sv` is the only module that deals with access sizes.
 - **A simpler store merge:** my store logic has a separate case for every size and position. One shifted mask could do the same job in one line.
@@ -626,7 +618,6 @@ I wrote most of the final documentation: the project README (what we built, wher
 ---
 
 ## 11. Reflection
-<!-- DRAFT: rewrite in your own words and keep only what is true for you -->
 
 Before this project I had only written small modules on their own. Working on the memory side of the CPU showed me how much each part depends on the others: my data memory ended up inside a cache hierarchy, my ALU had to change for the pipeline, and my extensions had to fit around changes other people were making to the same files.
 
