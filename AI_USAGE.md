@@ -49,3 +49,20 @@ I used AI in this project to assist with:
 5. Troubleshooting Verilator errors
 
 I can attest to the fact that no AI code was blindly implemented in any work I've done. I take full responsibility for all my submitted contributions and their correctness.
+
+**Pravallika Chittapragada**
+
+**Honest Declaration of AI Usage:**
+
+Dates: November 12 2026 - December 11 2026
+
+I used AI in this project to assist with:
+
+1. Understanding other people's code when working on shared files.
+2. Formatting and proofreading documentation.
+3. Using the correct git commands to merge and view history.
+4. Understanding lint warnings and compilation errors.
+5. Choosing variable and port names to fit the convention.
+
+I can attest to the fact that no AI code was blindly implemented in any work I've done. I take full responsibility for all my submitted contributions and their correctness.
+
